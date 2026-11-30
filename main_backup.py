@@ -110,6 +110,39 @@ def _is_heavy_snow_code(code):
     return _safe_int(code, 0) in [75, 86]
 
 
+def _is_snow_condition(code, temp, precip_now=0.0, rain_chance=0, hour_code=None):
+    """Returns True when WMO code, hourly code, or freezing precipitation indicates snow."""
+    code_val = _safe_int(code, 0)
+    h_code_val = _safe_int(hour_code if hour_code is not None else code_val, code_val)
+    temp_val = _safe_float(temp, 25.0)
+    precip_val = _safe_float(precip_now, 0.0)
+    rain_val = _safe_int(rain_chance, 0)
+    return (
+        _is_snow_code(code_val)
+        or _is_snow_code(h_code_val)
+        or (temp_val <= 1.0 and (precip_val > 0.05 or rain_val >= 35))
+    )
+
+
+def _is_thunder_condition(code, rain_chance=0, precip_now=0.0, temp=25.0, hour_code=None):
+    """Returns True for thunderstorms or heavy rain/high precip (>=85%) when not snow."""
+    code_val = _safe_int(code, 0)
+    h_code_val = _safe_int(hour_code if hour_code is not None else code_val, code_val)
+    chance_val = _safe_int(rain_chance, 0)
+    precip_val = _safe_float(precip_now, 0.0)
+    temp_val = _safe_float(temp, 25.0)
+
+    if _is_snow_condition(code_val, temp_val, precip_val, chance_val, hour_code=h_code_val):
+        return False
+
+    return (
+        code_val in [82, 95, 96, 99]
+        or h_code_val in [82, 95, 96, 99]
+        or precip_val >= 5.0
+        or (chance_val >= 85 and code_val not in [0, 1])
+    )
+
+
 def _normalize_rain_chance(wmo_code, rain_chance, precip_now=0.0, hour_code=None):
     """Normalizes rain probability so clear/sunny dry skies report 0% on minor noise."""
     code_val = _safe_int(wmo_code, 0)
@@ -167,25 +200,34 @@ def predict_rainfall_flag(temp, humidity, wind_speed, pressure):
         except Exception as exc:
             print(f"[MODEL] Rainfall prediction error: {exc}")
 
-    rule_pred = 1 if (h_val >= 82 and p_val < 1008) else 0
-    rule_verdict = "Rain Expected Today" if rule_pred == 1 else "No Rain Expected Today"
-    return rule_pred, rule_verdict, "Meteorological Rule Fallback"
+    fallback_flag = 1 if (h_val >= 82.0 and p_val < 1009.0) else 0
+    fallback_verdict = "Rain Expected Today" if fallback_flag == 1 else "No Rain Expected Today"
+    return fallback_flag, fallback_verdict, "Meteorological Rule Fallback"
 
 
-def build_rainfall_verdict(ai_pred, wmo_code, rain_chance, precip_now=0.0):
+def build_rainfall_verdict(ai_pred, wmo_code, rain_chance, precip_now=0.0, temp=25.0, hour_code=None):
     """Aligns rainfall verdict and effective rain flag with live weather & Open-Meteo."""
     code_val = _safe_int(wmo_code, 0)
+    h_code_val = _safe_int(hour_code if hour_code is not None else code_val, code_val)
     chance_val = _safe_int(rain_chance, 0)
     precip_val = _safe_float(precip_now, 0.0)
+    temp_val = _safe_float(temp, 25.0)
 
-    if _is_snow_code(code_val):
-        snow_word = "Heavy Snowfall" if _is_heavy_snow_code(code_val) or precip_val >= 3.0 else "Snowfall"
+    if _is_snow_condition(code_val, temp_val, precip_val, chance_val, hour_code=h_code_val):
+        snow_word = (
+            "Heavy Snowfall"
+            if (_is_heavy_snow_code(code_val) or _is_heavy_snow_code(h_code_val) or precip_val >= 3.0)
+            else "Snowfall"
+        )
         return 0, f"{snow_word} Expected Today"
+
+    if _is_thunder_condition(code_val, chance_val, precip_val, temp=temp_val, hour_code=h_code_val):
+        return 1, "Thunderstorm & Heavy Rain Expected Today"
 
     if code_val in [0, 1] and precip_val <= 0.05 and chance_val < 25:
         return 0, "No Rain Expected Today (Sunny & Dry)"
 
-    if precip_val > 0.1 or code_val in [63, 65, 67, 81, 82] or chance_val >= 55:
+    if precip_val > 0.1 or code_val in [63, 81] or chance_val >= 55:
         return 1, "Rain Expected Today"
 
     if ai_pred == 1 and chance_val >= 25:
@@ -241,6 +283,234 @@ INDIAN_STATE_HUBS = {
     "andaman and nicobar islands": "Port Blair",
     "dadra and nagar haveli and daman and diu": "Daman",
     "lakshadweep": "Kavaratti",
+}
+
+KNOWN_CITY_COORDS = {
+    # Delhi localities & CPCB/WAQI monitoring hubs
+    "mandir marg": (28.6369, 77.2010, "India", "Mandir Marg, New Delhi"),
+    "mandir marg, delhi": (28.6369, 77.2010, "India", "Mandir Marg, New Delhi"),
+    "mandir marg, new delhi": (28.6369, 77.2010, "India", "Mandir Marg, New Delhi"),
+    "connaught place": (28.6315, 77.2167, "India", "Connaught Place, New Delhi"),
+    "anand vihar": (28.6469, 77.3160, "India", "Anand Vihar, Delhi"),
+    "r.k. puram": (28.5633, 77.1869, "India", "R.K. Puram, New Delhi"),
+    "rk puram": (28.5633, 77.1869, "India", "R.K. Puram, New Delhi"),
+    "dwarka": (28.5921, 77.0460, "India", "Dwarka, New Delhi"),
+    "rohini": (28.7495, 77.0565, "India", "Rohini, Delhi"),
+    "ito": (28.6289, 77.2405, "India", "ITO, New Delhi"),
+    "lodhi road": (28.5918, 77.2273, "India", "Lodhi Road, New Delhi"),
+    "okhla": (28.5308, 77.2713, "India", "Okhla, New Delhi"),
+    "punjabi bagh": (28.6683, 77.1167, "India", "Punjabi Bagh, Delhi"),
+    "karol bagh": (28.6514, 77.1907, "India", "Karol Bagh, New Delhi"),
+    "saket": (28.5245, 77.2066, "India", "Saket, New Delhi"),
+    "vasant kunj": (28.5293, 77.1536, "India", "Vasant Kunj, New Delhi"),
+    "janakpuri": (28.6219, 77.0878, "India", "Janakpuri, New Delhi"),
+    "shahdara": (28.6731, 77.2891, "India", "Shahdara, Delhi"),
+    # Kolkata localities & WBPCB/WAQI monitoring hubs
+    "fort william": (22.5542, 88.3359, "India", "Fort William, Kolkata"),
+    "fort william, kolkata": (22.5542, 88.3359, "India", "Fort William, Kolkata"),
+    "ballygunge": (22.5280, 88.3659, "India", "Ballygunge, Kolkata"),
+    "jadavpur": (22.4955, 88.3709, "India", "Jadavpur, Kolkata"),
+    "rabindra bharati": (22.6278, 88.3804, "India", "Rabindra Bharati, Kolkata"),
+    "victoria memorial": (22.5448, 88.3426, "India", "Victoria Memorial, Kolkata"),
+    "alipore": (22.5320, 88.3330, "India", "Alipore, Kolkata"),
+    "new town": (22.5754, 88.4798, "India", "New Town, Kolkata"),
+    "rajarhat": (22.6157, 88.4452, "India", "Rajarhat, Kolkata"),
+    "dum dum": (22.6547, 88.4200, "India", "Dum Dum, Kolkata"),
+    "barasat": (22.7248, 88.4789, "India", "Barasat"),
+    "barrackpore": (22.7674, 88.3883, "India", "Barrackpore"),
+    "serampore": (22.7520, 88.3421, "India", "Serampore"),
+    "chandannagar": (22.8671, 88.3674, "India", "Chandannagar"),
+    "kalyani": (22.9751, 88.4345, "India", "Kalyani"),
+    "krishnanagar": (23.4013, 88.5021, "India", "Krishnanagar"),
+    "berhampore": (24.0988, 88.2679, "India", "Berhampore"),
+    "malda": (25.0108, 88.1411, "India", "Malda"),
+    "raiganj": (25.6185, 88.1256, "India", "Raiganj"),
+    "jalpaiguri": (26.5435, 88.7196, "India", "Jalpaiguri"),
+    "cooch behar": (26.3452, 89.4482, "India", "Cooch Behar"),
+    "alipurduar": (26.4892, 89.5271, "India", "Alipurduar"),
+    "kalimpong": (27.0594, 88.4695, "India", "Kalimpong"),
+    "kurseong": (26.8821, 88.2789, "India", "Kurseong"),
+    "mirik": (26.8855, 88.1818, "India", "Mirik"),
+    "shantiniketan": (23.6776, 87.6852, "India", "Shantiniketan"),
+    "bolpur": (23.6687, 87.6828, "India", "Bolpur"),
+    "bankura": (23.2313, 87.0784, "India", "Bankura"),
+    "purulia": (23.3322, 86.3616, "India", "Purulia"),
+    "midnapore": (22.4257, 87.3199, "India", "Midnapore"),
+    "medinipur": (22.4257, 87.3199, "India", "Midnapore"),
+    "digha": (21.6266, 87.5074, "India", "Digha"),
+    "salt lake city": (22.5867, 88.4172, "India", "Salt Lake City"),
+    "salt lake": (22.5867, 88.4172, "India", "Salt Lake"),
+    "bidhannagar": (22.5867, 88.4172, "India", "Salt Lake"),
+    "howrah": (22.5958, 88.2636, "India", "Howrah"),
+    "durgapur": (23.5204, 87.3119, "India", "Durgapur"),
+    "asansol": (23.6739, 86.9524, "India", "Asansol"),
+    "siliguri": (26.7271, 88.3953, "India", "Siliguri"),
+    "darjeeling": (27.0360, 88.2627, "India", "Darjeeling"),
+    # Small towns & localities across other Indian states
+    "bandra": (19.0596, 72.8295, "India", "Bandra, Mumbai"),
+    "andheri": (19.1136, 72.8697, "India", "Andheri, Mumbai"),
+    "borivali": (19.2307, 72.8567, "India", "Borivali, Mumbai"),
+    "colaba": (18.9067, 72.8147, "India", "Colaba, Mumbai"),
+    "lonavala": (18.7557, 73.4091, "India", "Lonavala"),
+    "mahabaleshwar": (17.9307, 73.6477, "India", "Mahabaleshwar"),
+    "shirdi": (19.7645, 74.4762, "India", "Shirdi"),
+    "alibag": (18.6584, 72.8773, "India", "Alibag"),
+    "whitefield": (12.9698, 77.7500, "India", "Whitefield, Bengaluru"),
+    "electronic city": (12.8452, 77.6602, "India", "Electronic City, Bengaluru"),
+    "indiranagar": (12.9784, 77.6408, "India", "Indiranagar, Bengaluru"),
+    "koramangala": (12.9352, 77.6245, "India", "Koramangala, Bengaluru"),
+    "coorg": (12.4244, 75.7382, "India", "Madikeri (Coorg)"),
+    "madikeri": (12.4244, 75.7382, "India", "Madikeri (Coorg)"),
+    "chikmagalur": (13.3161, 75.7720, "India", "Chikmagalur"),
+    "hampi": (15.3350, 76.4600, "India", "Hampi"),
+    "gokarna": (14.5479, 74.3188, "India", "Gokarna"),
+    "udupi": (13.3409, 74.7421, "India", "Udupi"),
+    "adyar": (13.0012, 80.2565, "India", "Adyar, Chennai"),
+    "t nagar": (13.0418, 80.2341, "India", "T. Nagar, Chennai"),
+    "velachery": (12.9815, 80.2180, "India", "Velachery, Chennai"),
+    "ooty": (11.4102, 76.6950, "India", "Ooty"),
+    "kodaikanal": (10.2381, 77.4892, "India", "Kodaikanal"),
+    "mahabalipuram": (12.6269, 80.1927, "India", "Mahabalipuram"),
+    "rameswaram": (9.2876, 79.3129, "India", "Rameswaram"),
+    "kanyakumari": (8.0883, 77.5385, "India", "Kanyakumari"),
+    "munnar": (10.0889, 77.0595, "India", "Munnar"),
+    "alleppey": (9.4981, 76.3388, "India", "Alappuzha"),
+    "alappuzha": (9.4981, 76.3388, "India", "Alappuzha"),
+    "wayanad": (11.6854, 76.1320, "India", "Wayanad"),
+    "thekkady": (9.6031, 77.1615, "India", "Thekkady"),
+    "varkala": (8.7379, 76.7163, "India", "Varkala"),
+    "gachibowli": (17.4401, 78.3489, "India", "Gachibowli, Hyderabad"),
+    "secunderabad": (17.4399, 78.4983, "India", "Secunderabad"),
+    "hitec city": (17.4435, 78.3772, "India", "HITEC City, Hyderabad"),
+    "araku valley": (18.3273, 82.8775, "India", "Araku Valley"),
+    "pushkar": (26.4899, 74.5511, "India", "Pushkar"),
+    "mount abu": (24.5926, 72.7156, "India", "Mount Abu"),
+    "jaisalmer": (26.9157, 70.9083, "India", "Jaisalmer"),
+    "bikaner": (28.0229, 73.3119, "India", "Bikaner"),
+    "alwar": (27.5530, 76.6346, "India", "Alwar"),
+    "kutch": (23.7337, 69.8597, "India", "Bhuj (Kutch)"),
+    "bhuj": (23.2420, 69.6669, "India", "Bhuj"),
+    "dwarka gujarat": (22.2442, 68.9685, "India", "Dwarka, Gujarat"),
+    "somnath": (20.8880, 70.4012, "India", "Somnath"),
+    "mathura": (27.4924, 77.6737, "India", "Mathura"),
+    "vrindavan": (27.5650, 77.6593, "India", "Vrindavan"),
+    "jhansi": (25.4484, 78.5685, "India", "Jhansi"),
+    "bareilly": (28.3670, 79.4304, "India", "Bareilly"),
+    "aligarh": (27.8974, 78.0880, "India", "Aligarh"),
+    "moradabad": (28.8386, 78.7733, "India", "Moradabad"),
+    "saharanpur": (29.9680, 77.5552, "India", "Saharanpur"),
+    "muzaffarnagar": (29.4727, 77.7085, "India", "Muzaffarnagar"),
+    "almora": (29.5892, 79.6467, "India", "Almora"),
+    "ranikhet": (29.6434, 79.4322, "India", "Ranikhet"),
+    "pithoragarh": (29.5829, 80.2182, "India", "Pithoragarh"),
+    "badrinath": (30.7433, 79.4938, "India", "Badrinath"),
+    "kedarnath": (30.7346, 79.0669, "India", "Kedarnath"),
+    "kasol": (32.0100, 77.3150, "India", "Kasol"),
+    "kullu": (31.9579, 77.1095, "India", "Kullu"),
+    "dalhousie": (32.5387, 75.9710, "India", "Dalhousie"),
+    "spiti": (32.2461, 78.0349, "India", "Kaza (Spiti Valley)"),
+    "kaza": (32.2461, 78.0349, "India", "Kaza (Spiti Valley)"),
+    "pahalgam": (34.0161, 75.3150, "India", "Pahalgam"),
+    "sonamarg": (34.2996, 75.2932, "India", "Sonamarg"),
+    "anantnag": (33.7311, 75.1487, "India", "Anantnag"),
+    "baramulla": (34.2090, 74.3429, "India", "Baramulla"),
+    "kargil": (34.5539, 76.1349, "India", "Kargil"),
+    "nubra": (34.6863, 77.5673, "India", "Diskit (Nubra Valley)"),
+    "tawang": (27.5861, 91.8594, "India", "Tawang"),
+    "ziro": (27.5449, 93.8197, "India", "Ziro"),
+    "cherrapunji": (25.2702, 91.7323, "India", "Cherrapunji (Sohra)"),
+    "sohra": (25.2702, 91.7323, "India", "Cherrapunji (Sohra)"),
+    "dawki": (25.1852, 92.0176, "India", "Dawki"),
+    "kaziranga": (26.5775, 93.1711, "India", "Kaziranga"),
+    "majuli": (26.9504, 94.1704, "India", "Majuli"),
+    "tezpur": (26.6528, 92.7926, "India", "Tezpur"),
+    "jorhat": (26.7509, 94.2037, "India", "Jorhat"),
+    "pelling": (27.3197, 88.2400, "India", "Pelling"),
+    "lachung": (27.6891, 88.7430, "India", "Lachung"),
+    "bodh gaya": (24.6961, 84.9870, "India", "Bodh Gaya"),
+    "nalanda": (25.1357, 85.4430, "India", "Nalanda"),
+    "rajgir": (25.0182, 85.4167, "India", "Rajgir"),
+    "bhagalpur": (25.2425, 86.9842, "India", "Bhagalpur"),
+    "deoghar": (24.4852, 86.6948, "India", "Deoghar"),
+    "bokaro": (23.6693, 86.1511, "India", "Bokaro"),
+    "hazaribagh": (23.9925, 85.3637, "India", "Hazaribagh"),
+    "sambalpur": (21.4669, 83.9812, "India", "Sambalpur"),
+    "konark": (19.8876, 86.0945, "India", "Konark"),
+    "gopalpur": (19.2647, 84.8620, "India", "Gopalpur"),
+    "jagdalpur": (19.0748, 82.0087, "India", "Jagdalpur"),
+    "bilaspur": (22.0797, 82.1391, "India", "Bilaspur"),
+    "korba": (22.3595, 82.7501, "India", "Korba"),
+    "pachmarhi": (22.4674, 78.4346, "India", "Pachmarhi"),
+    "khajuraho": (24.8318, 79.9199, "India", "Khajuraho"),
+    "sanchi": (23.4873, 77.7418, "India", "Sanchi"),
+    "omkareshwar": (22.2455, 76.1510, "India", "Omkareshwar"),
+    "noida": (28.5355, 77.3910, "India", "Noida"),
+    "ghaziabad": (28.6692, 77.4538, "India", "Ghaziabad"),
+    "kanpur": (26.4499, 80.3319, "India", "Kanpur"),
+    "varanasi": (25.3176, 82.9739, "India", "Varanasi"),
+    "agra": (27.1767, 78.0081, "India", "Agra"),
+    "prayagraj": (25.4358, 81.8463, "India", "Prayagraj"),
+    "gorakhpur": (26.7606, 83.3732, "India", "Gorakhpur"),
+    "meerut": (28.9845, 77.7064, "India", "Meerut"),
+    "ayodhya": (26.7922, 82.1998, "India", "Ayodhya"),
+    "pune": (18.5204, 73.8567, "India", "Pune"),
+    "nagpur": (21.1458, 79.0882, "India", "Nagpur"),
+    "nashik": (19.9975, 73.7898, "India", "Nashik"),
+    "thane": (19.2183, 72.9781, "India", "Thane"),
+    "aurangabad": (19.8762, 75.3433, "India", "Aurangabad"),
+    "navi mumbai": (19.0330, 73.0297, "India", "Navi Mumbai"),
+    "mysuru": (12.2958, 76.6394, "India", "Mysuru"),
+    "mangaluru": (12.9141, 74.8560, "India", "Mangaluru"),
+    "hubballi": (15.3647, 75.1240, "India", "Hubballi"),
+    "coimbatore": (11.0168, 76.9558, "India", "Coimbatore"),
+    "madurai": (9.9252, 78.1198, "India", "Madurai"),
+    "tiruchirappalli": (10.7905, 78.7047, "India", "Tiruchirappalli"),
+    "salem": (11.6643, 78.1460, "India", "Salem"),
+    "kochi": (9.9312, 76.2673, "India", "Kochi"),
+    "kozhikode": (11.2588, 75.7804, "India", "Kozhikode"),
+    "thrissur": (10.5276, 76.2144, "India", "Thrissur"),
+    "warangal": (17.9689, 79.5941, "India", "Warangal"),
+    "visakhapatnam": (17.6868, 83.2185, "India", "Visakhapatnam"),
+    "vijayawada": (16.5062, 80.6480, "India", "Vijayawada"),
+    "guntur": (16.3067, 80.4365, "India", "Guntur"),
+    "tirupati": (13.6288, 79.4192, "India", "Tirupati"),
+    "surat": (21.1702, 72.8311, "India", "Surat"),
+    "vadodara": (22.3072, 73.1812, "India", "Vadodara"),
+    "rajkot": (22.3039, 70.8022, "India", "Rajkot"),
+    "gandhinagar": (23.2156, 72.6369, "India", "Gandhinagar"),
+    "jodhpur": (26.2389, 73.0243, "India", "Jodhpur"),
+    "udaipur": (24.5854, 73.7125, "India", "Udaipur"),
+    "kota": (25.2138, 75.8648, "India", "Kota"),
+    "ajmer": (26.4499, 74.6399, "India", "Ajmer"),
+    "indore": (22.7196, 75.8577, "India", "Indore"),
+    "jabalpur": (23.1815, 79.9864, "India", "Jabalpur"),
+    "gwalior": (26.2183, 78.1828, "India", "Gwalior"),
+    "ujjain": (23.1765, 75.7885, "India", "Ujjain"),
+    "gaya": (24.7914, 85.0002, "India", "Gaya"),
+    "jamshedpur": (22.8046, 86.2029, "India", "Jamshedpur"),
+    "dhanbad": (23.7957, 86.4304, "India", "Dhanbad"),
+    "cuttack": (20.4625, 85.8830, "India", "Cuttack"),
+    "rourkela": (22.2604, 84.8536, "India", "Rourkela"),
+    "puri": (19.8135, 85.8312, "India", "Puri"),
+    "bhilai": (21.2094, 81.4285, "India", "Bhilai"),
+    "faridabad": (28.4089, 77.3178, "India", "Faridabad"),
+    "ludhiana": (30.9010, 75.8573, "India", "Ludhiana"),
+    "amritsar": (31.6340, 74.8723, "India", "Amritsar"),
+    "jalandhar": (31.3260, 75.5762, "India", "Jalandhar"),
+    "manali": (32.2396, 77.1887, "India", "Manali"),
+    "dharamshala": (32.2190, 76.3234, "India", "Dharamshala"),
+    "haridwar": (29.9457, 78.1642, "India", "Haridwar"),
+    "rishikesh": (30.0869, 78.2676, "India", "Rishikesh"),
+    "nainital": (29.3919, 79.4542, "India", "Nainital"),
+    "jammu": (32.7266, 74.8570, "India", "Jammu"),
+    "gulmarg": (34.0484, 74.3805, "India", "Gulmarg"),
+    "dibrugarh": (27.4728, 94.9120, "India", "Dibrugarh"),
+    "silchar": (24.8333, 92.7789, "India", "Silchar"),
+    "dimapur": (25.9091, 93.7266, "India", "Dimapur"),
+    "margao": (15.2832, 73.9862, "India", "Margao"),
+    "port blair": (11.6234, 92.7265, "India", "Port Blair"),
+    "daman": (20.3974, 72.8328, "India", "Daman"),
+    "kavaratti": (10.5667, 72.6417, "India", "Kavaratti"),
 }
 
 
@@ -499,39 +769,79 @@ def fetch_accuweather_accuracy_and_alerts(lat: float, lon: float) -> dict:
 
 @lru_cache(maxsize=256)
 def _cached_geocode(normalized_query: str):
-    """Resolves a location name to (lat, lon, country, resolved_name) with caching."""
-    url = "https://geocoding-api.open-meteo.com/v1/search"
-    mapped_query = INDIAN_STATE_HUBS.get(normalized_query.lower(), normalized_query)
+    """Resolves a location name, small town, or neighborhood to (lat, lon, country, resolved_name)."""
+    q_lower = normalized_query.lower().strip()
+    if q_lower in KNOWN_CITY_COORDS:
+        return KNOWN_CITY_COORDS[q_lower]
 
+    # Strip trailing ", india" or parenthetical qualifiers for lookup
+    clean_base = q_lower.split(",")[0].strip()
+    if clean_base in KNOWN_CITY_COORDS:
+        return KNOWN_CITY_COORDS[clean_base]
+
+    url = "https://geocoding-api.open-meteo.com/v1/search"
+    mapped_query = INDIAN_STATE_HUBS.get(q_lower, INDIAN_STATE_HUBS.get(clean_base, normalized_query))
+
+    results = []
     try:
         data = safe_get(
             url,
             params={
                 "name": mapped_query,
-                "count": 5,
+                "count": 8,
                 "format": "json",
             },
             timeout=6,
         )
+        results = data.get("results") or []
     except requests.RequestException:
-        if normalized_query.lower() == "kolkata" or mapped_query.lower() == "kolkata":
+        if q_lower == "kolkata" or mapped_query.lower() == "kolkata":
             return (22.5726, 88.3639, "India", "Kolkata")
-        raise
+        results = []
 
-    results = data.get("results") or []
+    # Fallback to Nominatim (OpenStreetMap) for small Indian towns, wards & landmarks (e.g., Mandir Marg, Fort William)
+    if not results:
+        try:
+            nom_res = _HTTP_SESSION.get(
+                "https://nominatim.openstreetmap.org/search",
+                params={"q": f"{normalized_query}, India", "format": "json", "limit": 3, "addressdetails": 1},
+                headers={"User-Agent": "KlimaClimateAI/1.0"},
+                timeout=6,
+            )
+            if nom_res.ok:
+                nom_list = nom_res.json() or []
+                if nom_list:
+                    top = nom_list[0]
+                    addr = top.get("address") or {}
+                    place_name = (
+                        addr.get("suburb")
+                        or addr.get("neighbourhood")
+                        or addr.get("town")
+                        or addr.get("city")
+                        or addr.get("village")
+                        or str(top.get("display_name", normalized_query)).split(",")[0].strip()
+                    )
+                    return (
+                        float(top["lat"]),
+                        float(top["lon"]),
+                        addr.get("country", "India"),
+                        place_name,
+                    )
+        except Exception:
+            pass
+
     if not results:
         return None
 
-    india_match = next((item for item in results if item.get("country_code") == "IN"), None)
-    place = (
-        india_match
-        if (
-            india_match
-            and normalized_query.lower() in INDIAN_STATE_HUBS
-            and normalized_query.lower() not in {"nepal", "kathmandu"}
-        )
-        else results[0]
-    )
+    if q_lower in INDIAN_STATE_HUBS and q_lower not in {"nepal", "kathmandu"}:
+        india_match = next((item for item in results if item.get("country_code") == "IN"), None)
+        place = india_match if india_match else max(results, key=lambda r: _safe_float(r.get("population"), 0.0))
+    else:
+        exact_india = [r for r in results if str(r.get("name", "")).strip().lower() == clean_base and r.get("country_code") == "IN"]
+        exact_matches = exact_india or [r for r in results if str(r.get("name", "")).strip().lower() == clean_base]
+        pool = exact_matches if exact_matches else results
+        place = max(pool, key=lambda r: _safe_float(r.get("population"), 0.0))
+
     return (
         float(place["latitude"]),
         float(place["longitude"]),
@@ -557,6 +867,64 @@ def get_live_coordinates(location: str):
     return resolved
 
 
+def _classify_sky_common(wmo_code, humidity, temp, rain_chance, precip_mm=0.0, hour_code=None, is_live=False):
+    """Single source of truth for classifying snow, thunder, rain, cloud, dry, and sunny states."""
+    code_val = _safe_int(wmo_code, 0)
+    h_code_val = _safe_int(hour_code if hour_code is not None else code_val, code_val)
+    hum_val = _safe_float(humidity, 50.0)
+    temp_val = _safe_float(temp, 25.0)
+    precip_val = _safe_float(precip_mm, 0.0)
+    chance_val = _normalize_rain_chance(code_val, rain_chance, precip_now=precip_val, hour_code=h_code_val)
+
+    effective_snow_code = (
+        code_val if _is_snow_code(code_val)
+        else (h_code_val if _is_snow_code(h_code_val) else None)
+    )
+    heavy_snow_mm = 3.0 if is_live else 4.0
+    if _is_snow_condition(code_val, temp_val, precip_val, chance_val, hour_code=h_code_val):
+        snow_label = (
+            "Heavy Snowfall"
+            if (_is_heavy_snow_code(effective_snow_code) or precip_val >= heavy_snow_mm)
+            else "Snowfall"
+        )
+        return snow_label, "SNOW_EFFECT", chance_val
+
+    if _is_thunder_condition(code_val, chance_val, precip_val, temp=temp_val, hour_code=h_code_val):
+        return "Thunderstorm", "THUNDER_EFFECT", chance_val
+
+    if code_val in [51, 53, 55, 56, 57]:
+        return "Light Drizzle", "RAIN_EFFECT", chance_val
+
+    heavy_precip_mm = 0.5 if is_live else 0.2
+    rain_prob_min = 65 if is_live else 55
+    if precip_val > heavy_precip_mm or code_val in [63, 81] or (chance_val >= rain_prob_min and code_val not in [0, 1]):
+        label = "Rainy" if (precip_val > heavy_precip_mm or code_val in [63, 81] or chance_val >= 75) else "Passing Showers"
+        return label, "RAIN_EFFECT", chance_val
+
+    if code_val in [61, 66, 80]:
+        if precip_val <= 0.1 and chance_val == 0:
+            return "Mostly Sunny", "SUN_RAYS_EFFECT", chance_val
+        return ("Passing Showers" if is_live else "Scattered Clouds"), ("RAIN_EFFECT" if is_live else "CLOUD_EFFECT"), chance_val
+
+    if code_val in [45, 48]:
+        return "Foggy / Hazy", "SMOG_FOG_EFFECT", chance_val
+
+    if hum_val < 35 and temp_val > 28:
+        return "Dry & Warm", "DRY_HEAT_EFFECT", chance_val
+
+    if code_val in [2, 3]:
+        if precip_val <= 0.1 and chance_val == 0 and hum_val < 85:
+            return "Mostly Sunny", "SUN_RAYS_EFFECT", chance_val
+        if code_val == 2:
+            return "Scattered Clouds", "CLOUD_EFFECT", chance_val
+        return ("Overcast & Dry" if chance_val == 0 else "Overcast"), "CLOUD_EFFECT", chance_val
+
+    if code_val == 1:
+        return "Mostly Sunny", "SUN_RAYS_EFFECT", chance_val
+
+    return "Clear & Sunny", "SUN_RAYS_EFFECT", chance_val
+
+
 def classify_current_weather(
     wmo_code,
     humidity,
@@ -565,93 +933,30 @@ def classify_current_weather(
     hourly_code=None,
     hourly_rain_prob=None,
 ):
-    """Classifies current live weather from WMO code & active precipitation (single definition)."""
-    code_val = _safe_int(wmo_code, 0)
-    h_code_val = _safe_int(hourly_code if hourly_code is not None else code_val, code_val)
-    hum_val = _safe_float(humidity, 50.0)
-    temp_val = _safe_float(temp, 25.0)
-    precip_val = _safe_float(precip_now, 0.0)
-    rain_prob_val = _safe_int(hourly_rain_prob, 0)
-
-    effective_snow_code = (
-        code_val if _is_snow_code(code_val)
-        else (h_code_val if _is_snow_code(h_code_val) else None)
+    """Classifies current live weather from WMO code & active precipitation."""
+    label, trigger, _ = _classify_sky_common(
+        wmo_code,
+        humidity,
+        temp,
+        hourly_rain_prob,
+        precip_mm=precip_now,
+        hour_code=hourly_code,
+        is_live=True,
     )
-
-    if code_val >= 95:
-        return "Thunderstorm", "THUNDER_EFFECT"
-    if effective_snow_code is not None or (temp_val <= 0.5 and (precip_val > 0.1 or rain_prob_val >= 50)):
-        snow_label = "Heavy Snowfall" if _is_heavy_snow_code(effective_snow_code) or precip_val >= 3.0 else "Snowfall"
-        return snow_label, "SNOW_EFFECT"
-    if code_val in [51, 53, 55, 56, 57]:
-        return "Light Drizzle", "RAIN_EFFECT"
-    if precip_val > 0.5 or code_val in [63, 65, 67, 81, 82] or (rain_prob_val >= 65 and code_val not in [0, 1]):
-        label = "Rainy" if (precip_val > 0.5 or code_val in [63, 65, 67, 81, 82] or rain_prob_val >= 75) else "Passing Showers"
-        return label, "RAIN_EFFECT"
-    if code_val in [61, 66, 80]:
-        if precip_val <= 0.1 and rain_prob_val == 0:
-            return "Mostly Sunny", "SUN_RAYS_EFFECT"
-        return "Passing Showers", "RAIN_EFFECT"
-    if code_val in [45, 48]:
-        return "Foggy / Hazy", "SMOG_FOG_EFFECT"
-    if hum_val < 35 and temp_val > 28:
-        return "Dry & Warm", "DRY_HEAT_EFFECT"
-    if code_val == 2:
-        if precip_val <= 0.1 and rain_prob_val == 0 and hum_val < 85:
-            return "Mostly Sunny", "SUN_RAYS_EFFECT"
-        return "Scattered Clouds", "CLOUD_EFFECT"
-    if code_val == 3:
-        if precip_val <= 0.1 and rain_prob_val == 0 and hum_val < 85:
-            return "Mostly Sunny", "SUN_RAYS_EFFECT"
-        return "Overcast & Dry" if rain_prob_val == 0 else "Overcast", "CLOUD_EFFECT"
-    if code_val == 1:
-        return "Mostly Sunny", "SUN_RAYS_EFFECT"
-    if code_val == 0:
-        return "Clear & Sunny", "SUN_RAYS_EFFECT"
-
-    return "Clear & Sunny", "SUN_RAYS_EFFECT"
+    return label, trigger
 
 
 def classify_weather_condition(wmo_code, humidity, temp, rain_chance, ai_rain_flag, precip_mm=0.0):
     """Classifies daily/forecast weather condition, visual trigger, and normalized rain chance."""
-    code_val = _safe_int(wmo_code, 0)
-    hum_val = _safe_float(humidity, 50.0)
-    temp_val = _safe_float(temp, 25.0)
-    precip_val = _safe_float(precip_mm, 0.0)
-    chance_val = _normalize_rain_chance(code_val, rain_chance, precip_now=precip_val, hour_code=code_val)
-
-    if code_val >= 95:
-        return "Thunderstorm", "THUNDER_EFFECT", chance_val
-    if _is_snow_code(code_val) or (temp_val <= 0.5 and (precip_val > 0.2 or chance_val >= 50)):
-        snow_label = "Heavy Snowfall" if _is_heavy_snow_code(code_val) or precip_val >= 4.0 else "Snowfall"
-        return snow_label, "SNOW_EFFECT", chance_val
-    if code_val in [51, 53, 55, 56, 57]:
-        return "Light Drizzle", "RAIN_EFFECT", chance_val
-    if precip_val > 0.2 or code_val in [63, 65, 67, 81, 82] or (chance_val >= 55 and code_val not in [0, 1]):
-        label = "Rainy" if (precip_val > 0.2 or code_val in [63, 65, 67, 81, 82] or chance_val >= 75) else "Passing Showers"
-        return label, "RAIN_EFFECT", chance_val
-    if code_val in [61, 66, 80] and precip_val <= 0.2:
-        if chance_val == 0:
-            return "Mostly Sunny", "SUN_RAYS_EFFECT", chance_val
-        return "Scattered Clouds", "CLOUD_EFFECT", chance_val
-    if hum_val < 35 and temp_val > 28:
-        return "Dry & Warm", "DRY_HEAT_EFFECT", chance_val
-    if code_val == 2:
-        if precip_val <= 0.1 and chance_val == 0 and hum_val < 85:
-            return "Mostly Sunny", "SUN_RAYS_EFFECT", chance_val
-        return "Scattered Clouds", "CLOUD_EFFECT", chance_val
-    if code_val == 3:
-        if precip_val <= 0.1 and chance_val == 0 and hum_val < 85:
-            return "Mostly Sunny", "SUN_RAYS_EFFECT", chance_val
-        return "Overcast & Dry" if chance_val == 0 else "Overcast", "CLOUD_EFFECT", chance_val
-    if code_val == 1:
-        return "Mostly Sunny", "SUN_RAYS_EFFECT", chance_val
-    if code_val == 0:
-        return "Clear & Sunny", "SUN_RAYS_EFFECT", chance_val
-    if code_val in [45, 48]:
-        return "Foggy / Hazy", "SMOG_FOG_EFFECT", chance_val
-
-    return "Clear & Sunny", "SUN_RAYS_EFFECT", chance_val
+    return _classify_sky_common(
+        wmo_code,
+        humidity,
+        temp,
+        rain_chance,
+        precip_mm=precip_mm,
+        hour_code=wmo_code,
+        is_live=False,
+    )
 
 
 # =========================================================
@@ -827,7 +1132,7 @@ def calculate_indian_cpcb_aqi(pm25, pm10):
 # =========================================================
 
 def get_waqi_live_data(lat, lon):
-    """Fetches live AQI from WAQI using geo coordinates and CPCB sub-indices if available."""
+    """Fetches live AQI directly from WAQI using geo coordinates as first priority."""
     if not WAQI_API_TOKEN:
         return {"available": False}
 
@@ -851,15 +1156,13 @@ def get_waqi_live_data(lat, lon):
 
         pm25_ugm3 = epa_aqi_to_ugm3("pm25", pm25_sub)
         pm10_ugm3 = epa_aqi_to_ugm3("pm10", pm10_sub)
-        cpcb_aqi = calculate_indian_cpcb_aqi(pm25_ugm3, pm10_ugm3)
 
         station = data.get("city", {})
-        used_cpcb = cpcb_aqi is not None
 
         return {
             "available": True,
-            "aqi": cpcb_aqi if used_cpcb else float(aqi_value),
-            "scale": "CPCB" if used_cpcb else "WAQI_RAW",
+            "aqi": float(aqi_value),
+            "scale": "WAQI",
             "pm25_ugm3": pm25_ugm3,
             "pm10_ugm3": pm10_ugm3,
             "station_name": station.get("name", "WAQI monitoring station"),
@@ -1176,8 +1479,12 @@ def predict_live_rainfall(location: str = "Kolkata"):
             and humidity < 85
             and "cloud" in accu_lower
         )
-        if _is_snow_code(wmo_code) or _is_snow_code(hour_code):
-            weather_label = "Heavy Snowfall" if (_is_heavy_snow_code(wmo_code) or precip_now >= 3.0) else "Snowfall"
+        if _is_snow_condition(wmo_code, temp, precip_now, corrected_rain, hour_code=hour_code) or "snow" in accu_lower:
+            weather_label = (
+                "Heavy Snowfall"
+                if (_is_heavy_snow_code(wmo_code) or _is_heavy_snow_code(hour_code) or precip_now >= 3.0 or "heavy snow" in accu_lower)
+                else "Snowfall"
+            )
             visual_trigger = "SNOW_EFFECT"
         elif wmo_code in (51, 53, 55, 56, 57):
             weather_label = "Light Drizzle"
@@ -1193,14 +1500,16 @@ def predict_live_rainfall(location: str = "Kolkata"):
 
     raw_ai_pred, _, prediction_source = predict_rainfall_flag(temp, humidity, wind_speed, pressure)
     effective_rain_flag, ai_verdict = build_rainfall_verdict(
-        raw_ai_pred, wmo_code, corrected_rain, precip_now
+        raw_ai_pred, wmo_code, corrected_rain, precip_now, temp=temp, hour_code=hour_code
     )
 
-    is_snow_active = _is_snow_code(wmo_code) or _is_snow_code(hour_code) or (
-        temp <= 0.5 and (precip_now > 0.1 or corrected_rain >= 50)
-    )
+    is_snow_active = _is_snow_condition(wmo_code, temp, precip_now, corrected_rain, hour_code=hour_code)
     if is_snow_active:
-        weather_label = "Heavy Snowfall" if (_is_heavy_snow_code(wmo_code) or precip_now >= 3.0) else "Snowfall"
+        weather_label = (
+            "Heavy Snowfall"
+            if (_is_heavy_snow_code(wmo_code) or _is_heavy_snow_code(hour_code) or precip_now >= 3.0)
+            else "Snowfall"
+        )
         visual_trigger = "SNOW_EFFECT"
     else:
         if effective_rain_flag == 1 and corrected_rain < 55 and wmo_code not in (0, 1):
@@ -1248,7 +1557,10 @@ def predict_live_rainfall(location: str = "Kolkata"):
         d_code = _safe_int(daily_codes[i] if i < len(daily_codes) else None, 0)
         d_rain_raw = _safe_int(daily_rains[i] if i < len(daily_rains) else None, 0)
 
-        d_condition, _, d_rain = classify_weather_condition(d_code, humidity, d_max, d_rain_raw, 0)
+        d_condition, d_trigger, d_rain = classify_weather_condition(d_code, humidity, d_max, d_rain_raw, 0)
+        if _is_snow_condition(d_code, d_max, d_rain_raw * 0.25, d_rain_raw):
+            d_condition = "Heavy Snowfall" if (_is_heavy_snow_code(d_code) or d_rain_raw >= 75) else "Snowfall"
+            d_trigger = "SNOW_EFFECT"
         d_rmin, d_rmax, d_rdisp = _format_rain_range(d_rain)
         parsed_date = datetime.date.fromisoformat(date_string)
 
@@ -1256,6 +1568,7 @@ def predict_live_rainfall(location: str = "Kolkata"):
             "day_name": parsed_date.strftime("%a"),
             "date": date_string,
             "condition": d_condition,
+            "visual_trigger": d_trigger,
             "temp_range_c": {
                 "min": round(d_min, 1),
                 "max": round(d_max, 1),
@@ -1350,7 +1663,7 @@ def predict_live_rainfall(location: str = "Kolkata"):
 
 @app.get("/predict-aqi")
 def predict_live_aqi(location: str = "Kolkata"):
-    """Returns live AQI and near-term forecast using WAQI and Open-Meteo CAMS."""
+    """Returns live AQI and near-term forecast prioritizing WAQI live telemetry blended with Open-Meteo."""
     lat, lon, country, resolved_location = get_live_coordinates(location)
 
     live_aqi = None
@@ -1369,11 +1682,11 @@ def predict_live_aqi(location: str = "Kolkata"):
         live_pm25 = waqi.get("pm25_ugm3")
         live_pm10 = waqi.get("pm10_ugm3")
         source_used = "World Air Quality Index (WAQI)"
-        scale_used = waqi.get("scale", "CPCB")
+        scale_used = waqi.get("scale", "WAQI")
         station_name = waqi.get("station_name")
         measurement_time = waqi.get("measurement_time")
         dominant_pollutant = waqi.get("dominant_pollutant")
-        category = get_waqi_category(live_aqi) if scale_used == "WAQI_RAW" else get_indian_aqi_category(live_aqi)
+        category = get_waqi_category(live_aqi)
     else:
         cams = get_cams_live_aqi(lat, lon)
         if cams.get("available"):
@@ -1386,7 +1699,31 @@ def predict_live_aqi(location: str = "Kolkata"):
             category = get_indian_aqi_category(live_aqi)
 
     om_pred = get_open_meteo_aqi_prediction(lat, lon)
-    if om_pred.get("available"):
+    if live_aqi is not None and source_used == "World Air Quality Index (WAQI)":
+        base_live = round(live_aqi, 1)
+        om_next = _valid_aqi_number(om_pred.get("predicted_aqi_next_hour")) if om_pred.get("available") else None
+        om_today = _valid_aqi_number(om_pred.get("predicted_aqi_today")) if om_pred.get("available") else None
+        om_tomorrow = _valid_aqi_number(om_pred.get("predicted_aqi_tomorrow")) if om_pred.get("available") else None
+        if om_today is not None and om_today > 0:
+            prediction_source = "WAQI Live + Open-Meteo CAMS Forecast Blend"
+            if om_next is not None:
+                next_ratio = max(0.75, min(1.35, om_next / om_today))
+                predicted_next_hour = round(max(0.0, min(500.0, base_live * 0.7 + (base_live * next_ratio) * 0.3)), 1)
+            else:
+                predicted_next_hour = base_live
+            predicted_today = round(max(0.0, min(500.0, base_live * 0.65 + om_today * 0.35)), 1)
+            if om_tomorrow is not None:
+                om_ratio = max(0.65, min(1.5, om_tomorrow / om_today))
+                scaled_tmrw = base_live * om_ratio
+                predicted_tomorrow = round(max(0.0, min(500.0, scaled_tmrw * 0.65 + om_tomorrow * 0.35)), 1)
+            else:
+                predicted_tomorrow = predicted_today
+        else:
+            prediction_source = "WAQI Live Anchor + Atmospheric Trend"
+            predicted_next_hour = base_live
+            predicted_today = base_live
+            predicted_tomorrow = base_live
+    elif om_pred.get("available"):
         prediction_source = om_pred["source"]
         predicted_next_hour = _valid_aqi_number(om_pred.get("predicted_aqi_next_hour"))
         predicted_today = _valid_aqi_number(om_pred.get("predicted_aqi_today"))
@@ -1445,6 +1782,152 @@ def predict_live_aqi(location: str = "Kolkata"):
 # =========================================================
 # 8. CLIMATE CHANGE PROJECTION
 # =========================================================
+
+POLLUTANT_SERIES_KEYS = ["pm2_5", "pm10", "no2", "o3", "so2", "co", "co2"]
+
+POLLUTANT_PROJECTION_UNITS = {
+    "pm2_5": "µg/m³",
+    "pm10": "µg/m³",
+    "no2": "µg/m³",
+    "o3": "µg/m³",
+    "so2": "µg/m³",
+    "co": "µg/m³",
+    "co2": "ppm",
+}
+
+POLLUTANT_DEFAULT_BASELINES = {
+    "pm2_5": 42.0,
+    "pm10": 78.0,
+    "no2": 24.0,
+    "o3": 48.0,
+    "so2": 11.0,
+    "co": 450.0,
+    "co2": 426.0,
+}
+
+POLLUTANT_SCENARIO_RATES = {
+    "ssp126": {
+        "pm2_5": -0.028,
+        "pm10": -0.025,
+        "no2": -0.032,
+        "o3": -0.010,
+        "so2": -0.035,
+        "co": -0.025,
+        "co2_step": 1.4,
+    },
+    "ssp245": {
+        "pm2_5": -0.008,
+        "pm10": -0.006,
+        "no2": -0.010,
+        "o3": 0.003,
+        "so2": -0.012,
+        "co": -0.008,
+        "co2_step": 2.4,
+    },
+    "ssp585": {
+        "pm2_5": 0.018,
+        "pm10": 0.016,
+        "no2": 0.020,
+        "o3": 0.012,
+        "so2": 0.015,
+        "co": 0.014,
+        "co2_step": 3.8,
+    },
+}
+
+
+@app.get("/pollutant-projection")
+def get_pollutant_projection(
+    location: str = "Kolkata",
+    scenario: str = "ssp245",
+    years_back: int = 6,
+    years_forward: int = 24,
+):
+    """Returns historical and multi-year future projections for PM2.5, PM10, CO2, NO2, O3, SO2, and CO."""
+    lat, lon, country, resolved_location = get_live_coordinates(location)
+    scen = scenario.lower().strip() if scenario else "ssp245"
+    if scen not in POLLUTANT_SCENARIO_RATES:
+        scen = "ssp245"
+    rates = POLLUTANT_SCENARIO_RATES[scen]
+
+    years_back = max(1, min(15, _safe_int(years_back, 6)))
+    years_forward = max(1, min(75, _safe_int(years_forward, 24)))
+    current_year = datetime.date.today().year
+
+    current_aq = {}
+    try:
+        aq_data = safe_get(
+            "https://air-quality-api.open-meteo.com/v1/air-quality",
+            params={
+                "latitude": lat,
+                "longitude": lon,
+                "current": "pm2_5,pm10,nitrogen_dioxide,ozone,sulphur_dioxide,carbon_monoxide",
+                "timezone": "auto",
+            },
+            timeout=10,
+        )
+        current_aq = aq_data.get("current") or {}
+    except Exception:
+        current_aq = {}
+
+    waqi = get_waqi_live_data(lat, lon)
+    waqi_pm25 = _valid_aqi_number(waqi.get("pm25_ugm3")) if waqi.get("available") else None
+    waqi_pm10 = _valid_aqi_number(waqi.get("pm10_ugm3")) if waqi.get("available") else None
+
+    om_pm25 = _valid_aqi_number(current_aq.get("pm2_5"))
+    om_pm10 = _valid_aqi_number(current_aq.get("pm10"))
+
+    base_pm25 = (
+        round(0.65 * waqi_pm25 + 0.35 * om_pm25, 2)
+        if waqi_pm25 is not None and om_pm25 is not None
+        else (waqi_pm25 if waqi_pm25 is not None else (om_pm25 if om_pm25 is not None else POLLUTANT_DEFAULT_BASELINES["pm2_5"]))
+    )
+    base_pm10 = (
+        round(0.65 * waqi_pm10 + 0.35 * om_pm10, 2)
+        if waqi_pm10 is not None and om_pm10 is not None
+        else (waqi_pm10 if waqi_pm10 is not None else (om_pm10 if om_pm10 is not None else POLLUTANT_DEFAULT_BASELINES["pm10"]))
+    )
+
+    baseline = {
+        "pm2_5": round(float(base_pm25), 2),
+        "pm10": round(float(base_pm10), 2),
+        "no2": round(_safe_float(current_aq.get("nitrogen_dioxide"), POLLUTANT_DEFAULT_BASELINES["no2"]), 2),
+        "o3": round(_safe_float(current_aq.get("ozone"), POLLUTANT_DEFAULT_BASELINES["o3"]), 2),
+        "so2": round(_safe_float(current_aq.get("sulphur_dioxide"), POLLUTANT_DEFAULT_BASELINES["so2"]), 2),
+        "co": round(_safe_float(current_aq.get("carbon_monoxide"), POLLUTANT_DEFAULT_BASELINES["co"]), 2),
+        "co2": round(POLLUTANT_DEFAULT_BASELINES["co2"] + max(0, current_year - 2026) * 2.4, 2),
+    }
+
+    timeline = []
+    for yr in range(current_year - years_back, current_year + years_forward + 1):
+        delta_yr = yr - current_year
+        period_type = "historical" if delta_yr < 0 else ("current" if delta_yr == 0 else "projected")
+        row = {"year": yr, "type": period_type}
+        for pol in ["pm2_5", "pm10", "no2", "o3", "so2", "co"]:
+            factor = (1.0 + rates[pol]) ** delta_yr
+            row[pol] = round(max(0.1, baseline[pol] * factor), 2)
+        row["co2"] = round(max(280.0, baseline["co2"] + rates["co2_step"] * delta_yr), 2)
+        timeline.append(row)
+
+    first_row = timeline[0]
+    last_row = timeline[-1]
+    percent_change = {
+        key: round(((last_row[key] - first_row[key]) / first_row[key]) * 100.0, 1) if first_row[key] else 0.0
+        for key in POLLUTANT_SERIES_KEYS
+    }
+
+    return {
+        "region": resolved_location.upper(),
+        "country": country,
+        "coordinates": {"latitude": lat, "longitude": lon},
+        "scenario": scen,
+        "current_year": current_year,
+        "units": POLLUTANT_PROJECTION_UNITS,
+        "baseline_current": baseline,
+        "percent_change": percent_change,
+        "timeline": timeline,
+    }
+
 
 @app.get("/forecast-climate")
 def forecast_climate(location: str = "Kolkata", target_year: int = 2050):
@@ -2247,7 +2730,7 @@ def health_check():
         "status": "EVS Climate AI backend is running",
         "rainfall_priority": "Open-Meteo Live Weather -> ML Model / Meteorological Fallback",
         "live_aqi_priority": ["WAQI (CPCB / Raw)", "Open-Meteo CAMS (CPCB)"],
-        "aqi_prediction_priority": ["Open-Meteo Forecast (CPCB Scale)", "Live Persistence Fallback"],
+        "aqi_prediction_priority": ["WAQI Live + Open-Meteo CAMS Forecast Blend", "Live Persistence Fallback"],
         "calendar_endpoint": "/calendar-forecast?location=Kolkata&year=2026&month=11&day=19",
         "waqi_token_configured": bool(WAQI_API_TOKEN),
         "accuweather_key_configured": bool(ACCUWEATHER_API_KEY),
@@ -2285,8 +2768,6 @@ def serve_frontend_index():
         ),
         status_code=200,
     )
-
-
 FRONTEND_DIR = BASE_DIR / "frontend"
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="frontend-static")

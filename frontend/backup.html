@@ -9,11 +9,11 @@
   <!-- Load Three.js for interactive 3D Earth visualization with fallback support -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap');
 
     :root {
-      --glass-bg: rgba(8, 15, 30, 0.80);
-      --glass-border: rgba(125, 211, 252, 0.25);
+      --glass-bg: rgba(7, 14, 28, 0.82);
+      --glass-border: rgba(125, 211, 252, 0.28);
       --accent: #38bdf8;
       --text-main: #f8fafc;
     }
@@ -33,6 +33,12 @@
       background: #020617;
       color: var(--text-main);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
     }
 
     #weather-bg-canvas {
@@ -161,11 +167,12 @@
     }
 
     .glass-bar {
-      background: var(--glass-bg);
+      background: linear-gradient(180deg, rgba(12, 22, 44, 0.88), rgba(6, 12, 26, 0.82));
       border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
       border-radius: 14px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.16);
     }
 
     @media (min-width: 640px) {
@@ -175,12 +182,13 @@
     }
 
     .glass-card {
-      background: rgba(9, 17, 34, 0.82);
-      border: 1px solid rgba(148, 197, 255, 0.18);
-      backdrop-filter: blur(16px);
+      background: linear-gradient(160deg, rgba(13, 24, 48, 0.84), rgba(7, 14, 29, 0.78));
+      border: 1px solid rgba(148, 197, 255, 0.22);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
       border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      transition: transform 0.22s ease, border-color 0.22s ease;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     @media (min-width: 640px) {
@@ -191,17 +199,28 @@
 
     @media (hover: hover) {
       .glass-card:hover {
-        transform: translateY(-2px);
-        border-color: rgba(125, 211, 252, 0.34);
+        transform: translateY(-3px);
+        border-color: rgba(125, 211, 252, 0.42);
+        box-shadow: 0 18px 42px rgba(2, 132, 199, 0.18), inset 0 1px 0 rgba(186, 230, 253, 0.24);
       }
     }
 
     .prediction-card {
-      background: linear-gradient(145deg, rgba(14, 30, 62, 0.88), rgba(9, 19, 40, 0.84));
+      background: linear-gradient(145deg, rgba(15, 34, 68, 0.90), rgba(8, 17, 36, 0.86));
       border: 1px solid rgba(56, 189, 248, 0.52);
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(186, 230, 253, 0.22);
+      box-shadow: 0 12px 34px rgba(2, 132, 199, 0.18), inset 0 1px 0 rgba(186, 230, 253, 0.26);
       border-radius: 16px;
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @media (hover: hover) {
+      .prediction-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(125, 211, 252, 0.72);
+        box-shadow: 0 16px 38px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(224, 242, 254, 0.32);
+      }
     }
 
     @media (min-width: 640px) {
@@ -211,17 +230,33 @@
     }
 
     .aqi-prism-card {
-      background: linear-gradient(145deg, rgba(13, 38, 48, 0.9), rgba(29, 19, 54, 0.86));
-      border: 1px solid rgba(45, 212, 191, 0.45);
-      box-shadow: 0 0 26px rgba(20, 184, 166, 0.14), inset 0 1px 0 rgba(153, 246, 228, 0.2);
+      background: linear-gradient(145deg, rgba(13, 38, 48, 0.92), rgba(29, 19, 54, 0.88));
+      border: 1px solid rgba(45, 212, 191, 0.48);
+      box-shadow: 0 12px 32px rgba(20, 184, 166, 0.16), inset 0 1px 0 rgba(153, 246, 228, 0.24);
       border-radius: 16px;
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
     }
 
     @media (min-width: 640px) {
       .aqi-prism-card {
         border-radius: 18px;
       }
+    }
+
+    @keyframes subpageReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .subpage:not(.hidden) {
+      animation: subpageReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .prediction-badge {
@@ -512,7 +547,7 @@
         <input
           id="city-input"
           type="text"
-          placeholder="Search city or state..."
+          placeholder="Search any Indian state or city..."
           class="w-full bg-transparent text-xs text-white placeholder-slate-400 outline-none px-1 py-0.5 pr-5"
           autocomplete="off"
         />
@@ -524,7 +559,7 @@
         >×</button>
         <div
           id="suggestions-dropdown"
-          class="hidden absolute left-0 right-0 top-[calc(100%+8px)] rounded-xl bg-slate-950/95 border border-sky-400/25 shadow-2xl overflow-hidden z-40"
+          class="hidden absolute left-0 right-0 top-[calc(100%+8px)] rounded-xl bg-slate-950/95 border border-sky-400/25 shadow-2xl overflow-hidden z-40 max-h-72 overflow-y-auto"
         ></div>
       </div>
 
@@ -546,12 +581,10 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
       <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
         <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Kolkata" data-country="India" data-lat="22.5726" data-lon="88.3639">Kolkata</button>
-        <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Bengaluru" data-country="India" data-lat="12.9716" data-lon="77.5946">Bengaluru</button>
         <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Mumbai" data-country="India" data-lat="19.0760" data-lon="72.8777">Mumbai</button>
         <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="New Delhi" data-country="India" data-lat="28.6139" data-lon="77.2090">New Delhi</button>
-        <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Kerala" data-country="India" data-lat="8.5241" data-lon="76.9366">Kerala</button>
-        <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Tokyo" data-country="Japan" data-lat="35.6762" data-lon="139.6503">Tokyo</button>
-        <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Reykjavik" data-country="Iceland" data-lat="64.1466" data-lon="-21.9426">Reykjavik</button>
+        <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Tokyo" data-country="Japan" data-lat="35.6762" data-lon="139.6503">Japan</button>
+        <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Reykjavik" data-country="Iceland" data-lat="64.1466" data-lon="-21.9426">Iceland</button>
       </div>
 
       <div class="flex items-center gap-1 self-start sm:self-auto">
@@ -792,8 +825,8 @@
         <div class="glass-card p-4 sm:p-6 space-y-4 sm:space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-white">3. Multi-Year Climate Projection (<span id="climate-year-heading">2050</span>)</h2>
-              <p class="text-xs text-slate-400 mt-1">Interactive multi-decade warming curve, thermal envelope, and adaptation outlook (2026–2100)</p>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">3. Multi-Year Climate &amp; Pollutant Projection (<span id="climate-year-heading">2050</span>)</h2>
+              <p class="text-xs text-slate-400 mt-1">Select Temperature or any pollutant (PM2.5, PM10, CO₂, NO₂, O₃, SO₂, CO) to view historical change &amp; future trajectory</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <div class="flex items-center gap-1">
@@ -817,6 +850,36 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-950/60 border border-sky-400/25 rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="climate-pollutant-select" class="text-xs font-bold text-sky-200 shrink-0">📊 Metric / Pollutant:</label>
+              <select
+                id="climate-pollutant-select"
+                class="flex-1 bg-slate-900/95 border border-sky-400/40 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white outline-none focus:border-sky-300 cursor-pointer"
+              >
+                <option value="temperature">🌡️ Surface Temperature (°C)</option>
+                <option value="pm2_5">🌫️ PM2.5 — Fine Particulate Matter (µg/m³)</option>
+                <option value="pm10">💨 PM10 — Coarse Particulate Matter (µg/m³)</option>
+                <option value="co2">🏭 CO₂ — Carbon Dioxide (ppm)</option>
+                <option value="no2">🚗 NO₂ — Nitrogen Dioxide (µg/m³)</option>
+                <option value="o3">☀️ O₃ — Ground-Level Ozone (µg/m³)</option>
+                <option value="so2">⚗️ SO₂ — Sulphur Dioxide (µg/m³)</option>
+                <option value="co">🔥 CO — Carbon Monoxide (µg/m³)</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label for="climate-scenario-select" class="text-xs font-bold text-amber-200 shrink-0">🧭 Emission Pathway:</label>
+              <select
+                id="climate-scenario-select"
+                class="flex-1 bg-slate-900/95 border border-amber-400/35 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white outline-none focus:border-amber-300 cursor-pointer"
+              >
+                <option value="ssp126">SSP1-2.6 · Clean Transition</option>
+                <option value="ssp245" selected>SSP2-4.5 · Moderate Baseline</option>
+                <option value="ssp585">SSP5-8.5 · High Emissions</option>
+              </select>
+            </div>
+          </div>
+
           <div class="flex items-center gap-3 bg-slate-950/60 border border-sky-400/25 rounded-xl px-3.5 py-2.5">
             <span class="text-[11px] font-mono text-slate-400">2026</span>
             <input
@@ -835,16 +898,16 @@
           <div class="prediction-card p-3.5 sm:p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div>
-                <p class="text-xs uppercase tracking-wider text-sky-300 font-bold">Decadal Warming Trajectory &amp; Uncertainty Band</p>
-                <p class="text-[11px] text-slate-300/80">Tap any decade node or drag the slider above to inspect projected warming</p>
+                <p id="climate-chart-title" class="text-xs uppercase tracking-wider text-sky-300 font-bold">Decadal Warming Trajectory &amp; Uncertainty Band</p>
+                <p id="climate-chart-subtitle" class="text-[11px] text-slate-300/80">Tap any year node or switch the dropdown above to inspect historical &amp; projected levels</p>
               </div>
               <div class="flex items-center gap-3 text-[11px] font-semibold">
-                <span class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-0.5 bg-amber-400 inline-block rounded"></span>Projected Mean °C</span>
-                <span class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-2.5 bg-sky-400/25 border border-sky-400/50 inline-block rounded-sm"></span>Envelope</span>
+                <span id="climate-legend-line" class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-0.5 bg-amber-400 inline-block rounded"></span>Projected Mean °C</span>
+                <span id="climate-legend-band" class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-2.5 bg-sky-400/25 border border-sky-400/50 inline-block rounded-sm"></span>Envelope</span>
               </div>
             </div>
-            <div class="w-full h-40 sm:h-44 rounded-xl bg-slate-950/70 border border-sky-400/25 p-2 sm:p-2.5">
-              <svg id="climate-trajectory-svg" viewBox="0 0 660 155" class="w-full h-full overflow-visible"></svg>
+            <div class="w-full h-44 sm:h-48 rounded-xl bg-slate-950/70 border border-sky-400/25 p-2 sm:p-2.5">
+              <svg id="climate-trajectory-svg" viewBox="0 0 660 165" class="w-full h-full overflow-visible"></svg>
             </div>
           </div>
 
@@ -1113,18 +1176,248 @@
         }
       }
 
+      // Complete Indian States, Union Territories, and Major/Regional Cities directory
       const INDIAN_STATE_HUBS = {
-        'kerala': { name: 'Thiruvananthapuram', country: 'India', lat: 8.5241, lon: 76.9366 },
-        'tamil nadu': { name: 'Chennai', country: 'India', lat: 13.0827, lon: 80.2707 },
+        'andhra pradesh': { name: 'Amaravati', country: 'India', lat: 16.5062, lon: 80.6480 },
+        'arunachal pradesh': { name: 'Itanagar', country: 'India', lat: 27.0844, lon: 93.6053 },
+        'assam': { name: 'Guwahati', country: 'India', lat: 26.1445, lon: 91.7362 },
+        'bihar': { name: 'Patna', country: 'India', lat: 25.5941, lon: 85.1376 },
+        'chhattisgarh': { name: 'Raipur', country: 'India', lat: 21.2514, lon: 81.6296 },
+        'goa': { name: 'Panaji', country: 'India', lat: 15.4909, lon: 73.8278 },
+        'gujarat': { name: 'Ahmedabad', country: 'India', lat: 23.0225, lon: 72.5714 },
+        'haryana': { name: 'Gurugram', country: 'India', lat: 28.4595, lon: 77.0266 },
+        'himachal pradesh': { name: 'Shimla', country: 'India', lat: 31.1048, lon: 77.1734 },
+        'jharkhand': { name: 'Ranchi', country: 'India', lat: 23.3441, lon: 85.3096 },
         'karnataka': { name: 'Bengaluru', country: 'India', lat: 12.9716, lon: 77.5946 },
+        'kerala': { name: 'Thiruvananthapuram', country: 'India', lat: 8.5241, lon: 76.9366 },
+        'madhya pradesh': { name: 'Bhopal', country: 'India', lat: 23.2599, lon: 77.4126 },
         'maharashtra': { name: 'Mumbai', country: 'India', lat: 19.0760, lon: 72.8777 },
+        'manipur': { name: 'Imphal', country: 'India', lat: 24.8170, lon: 93.9368 },
+        'meghalaya': { name: 'Shillong', country: 'India', lat: 25.5788, lon: 91.8933 },
+        'mizoram': { name: 'Aizawl', country: 'India', lat: 23.7271, lon: 92.7176 },
+        'nagaland': { name: 'Kohima', country: 'India', lat: 25.6751, lon: 94.1086 },
+        'odisha': { name: 'Bhubaneswar', country: 'India', lat: 20.2961, lon: 85.8245 },
+        'punjab': { name: 'Chandigarh', country: 'India', lat: 30.7333, lon: 76.7794 },
+        'rajasthan': { name: 'Jaipur', country: 'India', lat: 26.9124, lon: 75.7873 },
+        'sikkim': { name: 'Gangtok', country: 'India', lat: 27.3389, lon: 88.6065 },
+        'tamil nadu': { name: 'Chennai', country: 'India', lat: 13.0827, lon: 80.2707 },
+        'telangana': { name: 'Hyderabad', country: 'India', lat: 17.3850, lon: 78.4867 },
+        'tripura': { name: 'Agartala', country: 'India', lat: 23.8315, lon: 91.2868 },
+        'uttar pradesh': { name: 'Lucknow', country: 'India', lat: 26.8467, lon: 80.9462 },
+        'uttarakhand': { name: 'Dehradun', country: 'India', lat: 30.3165, lon: 78.0322 },
         'west bengal': { name: 'Kolkata', country: 'India', lat: 22.5726, lon: 88.3639 },
         'delhi': { name: 'New Delhi', country: 'India', lat: 28.6139, lon: 77.2090 },
-        'rajasthan': { name: 'Jaipur', country: 'India', lat: 26.9124, lon: 75.7873 },
-        'gujarat': { name: 'Ahmedabad', country: 'India', lat: 23.0225, lon: 72.5714 },
-        'telangana': { name: 'Hyderabad', country: 'India', lat: 17.3850, lon: 78.4867 },
-        'uttar pradesh': { name: 'Lucknow', country: 'India', lat: 26.8467, lon: 80.9462 }
+        'new delhi': { name: 'New Delhi', country: 'India', lat: 28.6139, lon: 77.2090 },
+        'jammu and kashmir': { name: 'Srinagar', country: 'India', lat: 34.0837, lon: 74.7973 },
+        'ladakh': { name: 'Leh', country: 'India', lat: 34.1526, lon: 77.5771 },
+        'chandigarh': { name: 'Chandigarh', country: 'India', lat: 30.7333, lon: 76.7794 },
+        'puducherry': { name: 'Puducherry', country: 'India', lat: 11.9416, lon: 79.8083 },
+        'andaman and nicobar islands': { name: 'Port Blair', country: 'India', lat: 11.6234, lon: 92.7265 },
+        'dadra and nagar haveli and daman and diu': { name: 'Daman', country: 'India', lat: 20.3974, lon: 72.8328 },
+        'lakshadweep': { name: 'Kavaratti', country: 'India', lat: 10.5667, lon: 72.6417 }
       };
+
+      const INDIA_CITIES_DIRECTORY = [
+        // Delhi localities & monitoring stations
+        { name: 'Mandir Marg', state: 'New Delhi, Delhi', lat: 28.6369, lon: 77.2010 },
+        { name: 'Connaught Place', state: 'New Delhi, Delhi', lat: 28.6315, lon: 77.2167 },
+        { name: 'Anand Vihar', state: 'Delhi', lat: 28.6469, lon: 77.3160 },
+        { name: 'R.K. Puram', state: 'New Delhi, Delhi', lat: 28.5633, lon: 77.1869 },
+        { name: 'Dwarka', state: 'New Delhi, Delhi', lat: 28.5921, lon: 77.0460 },
+        { name: 'Rohini', state: 'Delhi', lat: 28.7495, lon: 77.0565 },
+        { name: 'ITO', state: 'New Delhi, Delhi', lat: 28.6289, lon: 77.2405 },
+        { name: 'Lodhi Road', state: 'New Delhi, Delhi', lat: 28.5918, lon: 77.2273 },
+        { name: 'Okhla', state: 'New Delhi, Delhi', lat: 28.5308, lon: 77.2713 },
+        { name: 'Punjabi Bagh', state: 'Delhi', lat: 28.6683, lon: 77.1167 },
+        { name: 'Karol Bagh', state: 'New Delhi, Delhi', lat: 28.6514, lon: 77.1907 },
+        { name: 'Saket', state: 'New Delhi, Delhi', lat: 28.5245, lon: 77.2066 },
+        { name: 'Vasant Kunj', state: 'New Delhi, Delhi', lat: 28.5293, lon: 77.1536 },
+        { name: 'Janakpuri', state: 'New Delhi, Delhi', lat: 28.6219, lon: 77.0878 },
+        { name: 'Shahdara', state: 'Delhi', lat: 28.6731, lon: 77.2891 },
+        // Kolkata localities & West Bengal small towns
+        { name: 'Kolkata', state: 'West Bengal', lat: 22.5726, lon: 88.3639 },
+        { name: 'Fort William', state: 'Kolkata, West Bengal', lat: 22.5542, lon: 88.3359 },
+        { name: 'Ballygunge', state: 'Kolkata, West Bengal', lat: 22.5280, lon: 88.3659 },
+        { name: 'Jadavpur', state: 'Kolkata, West Bengal', lat: 22.4955, lon: 88.3709 },
+        { name: 'Rabindra Bharati', state: 'Kolkata, West Bengal', lat: 22.6278, lon: 88.3804 },
+        { name: 'Victoria Memorial', state: 'Kolkata, West Bengal', lat: 22.5448, lon: 88.3426 },
+        { name: 'Alipore', state: 'Kolkata, West Bengal', lat: 22.5320, lon: 88.3330 },
+        { name: 'New Town', state: 'Kolkata, West Bengal', lat: 22.5754, lon: 88.4798 },
+        { name: 'Rajarhat', state: 'Kolkata, West Bengal', lat: 22.6157, lon: 88.4452 },
+        { name: 'Dum Dum', state: 'Kolkata, West Bengal', lat: 22.6547, lon: 88.4200 },
+        { name: 'Salt Lake City', state: 'West Bengal', lat: 22.5867, lon: 88.4172 },
+        { name: 'Howrah', state: 'West Bengal', lat: 22.5958, lon: 88.2636 },
+        { name: 'Barasat', state: 'West Bengal', lat: 22.7248, lon: 88.4789 },
+        { name: 'Barrackpore', state: 'West Bengal', lat: 22.7674, lon: 88.3883 },
+        { name: 'Serampore', state: 'West Bengal', lat: 22.7520, lon: 88.3421 },
+        { name: 'Chandannagar', state: 'West Bengal', lat: 22.8671, lon: 88.3674 },
+        { name: 'Kalyani', state: 'West Bengal', lat: 22.9751, lon: 88.4345 },
+        { name: 'Krishnanagar', state: 'West Bengal', lat: 23.4013, lon: 88.5021 },
+        { name: 'Berhampore', state: 'West Bengal', lat: 24.0988, lon: 88.2679 },
+        { name: 'Malda', state: 'West Bengal', lat: 25.0108, lon: 88.1411 },
+        { name: 'Raiganj', state: 'West Bengal', lat: 25.6185, lon: 88.1256 },
+        { name: 'Jalpaiguri', state: 'West Bengal', lat: 26.5435, lon: 88.7196 },
+        { name: 'Cooch Behar', state: 'West Bengal', lat: 26.3452, lon: 89.4482 },
+        { name: 'Alipurduar', state: 'West Bengal', lat: 26.4892, lon: 89.5271 },
+        { name: 'Kalimpong', state: 'West Bengal', lat: 27.0594, lon: 88.4695 },
+        { name: 'Kurseong', state: 'West Bengal', lat: 26.8821, lon: 88.2789 },
+        { name: 'Mirik', state: 'West Bengal', lat: 26.8855, lon: 88.1818 },
+        { name: 'Shantiniketan', state: 'West Bengal', lat: 23.6776, lon: 87.6852 },
+        { name: 'Bolpur', state: 'West Bengal', lat: 23.6687, lon: 87.6828 },
+        { name: 'Bankura', state: 'West Bengal', lat: 23.2313, lon: 87.0784 },
+        { name: 'Purulia', state: 'West Bengal', lat: 23.3322, lon: 86.3616 },
+        { name: 'Midnapore', state: 'West Bengal', lat: 22.4257, lon: 87.3199 },
+        { name: 'Digha', state: 'West Bengal', lat: 21.6266, lon: 87.5074 },
+        { name: 'Durgapur', state: 'West Bengal', lat: 23.5204, lon: 87.3119 },
+        { name: 'Asansol', state: 'West Bengal', lat: 23.6739, lon: 86.9524 },
+        { name: 'Siliguri', state: 'West Bengal', lat: 26.7271, lon: 88.3953 },
+        { name: 'Darjeeling', state: 'West Bengal', lat: 27.0360, lon: 88.2627 },
+        { name: 'Kharagpur', state: 'West Bengal', lat: 22.3460, lon: 87.2320 },
+        { name: 'Haldia', state: 'West Bengal', lat: 22.0667, lon: 88.0698 },
+        // Small towns & localities across all Indian states
+        { name: 'New Delhi', state: 'Delhi', lat: 28.6139, lon: 77.2090 },
+        { name: 'Noida', state: 'Uttar Pradesh', lat: 28.5355, lon: 77.3910 },
+        { name: 'Ghaziabad', state: 'Uttar Pradesh', lat: 28.6692, lon: 77.4538 },
+        { name: 'Lucknow', state: 'Uttar Pradesh', lat: 26.8467, lon: 80.9462 },
+        { name: 'Kanpur', state: 'Uttar Pradesh', lat: 26.4499, lon: 80.3319 },
+        { name: 'Varanasi', state: 'Uttar Pradesh', lat: 25.3176, lon: 82.9739 },
+        { name: 'Agra', state: 'Uttar Pradesh', lat: 27.1767, lon: 78.0081 },
+        { name: 'Prayagraj', state: 'Uttar Pradesh', lat: 25.4358, lon: 81.8463 },
+        { name: 'Gorakhpur', state: 'Uttar Pradesh', lat: 26.7606, lon: 83.3732 },
+        { name: 'Meerut', state: 'Uttar Pradesh', lat: 28.9845, lon: 77.7064 },
+        { name: 'Bareilly', state: 'Uttar Pradesh', lat: 28.3670, lon: 79.4304 },
+        { name: 'Ayodhya', state: 'Uttar Pradesh', lat: 26.7922, lon: 82.1998 },
+        { name: 'Mathura', state: 'Uttar Pradesh', lat: 27.4924, lon: 77.6737 },
+        { name: 'Vrindavan', state: 'Uttar Pradesh', lat: 27.5650, lon: 77.6593 },
+        { name: 'Jhansi', state: 'Uttar Pradesh', lat: 25.4484, lon: 78.5685 },
+        { name: 'Aligarh', state: 'Uttar Pradesh', lat: 27.8974, lon: 78.0880 },
+        { name: 'Moradabad', state: 'Uttar Pradesh', lat: 28.8386, lon: 78.7733 },
+        { name: 'Saharanpur', state: 'Uttar Pradesh', lat: 29.9680, lon: 77.5552 },
+        { name: 'Mumbai', state: 'Maharashtra', lat: 19.0760, lon: 72.8777 },
+        { name: 'Bandra', state: 'Mumbai, Maharashtra', lat: 19.0596, lon: 72.8295 },
+        { name: 'Andheri', state: 'Mumbai, Maharashtra', lat: 19.1136, lon: 72.8697 },
+        { name: 'Pune', state: 'Maharashtra', lat: 18.5204, lon: 73.8567 },
+        { name: 'Nagpur', state: 'Maharashtra', lat: 21.1458, lon: 79.0882 },
+        { name: 'Nashik', state: 'Maharashtra', lat: 19.9975, lon: 73.7898 },
+        { name: 'Thane', state: 'Maharashtra', lat: 19.2183, lon: 72.9781 },
+        { name: 'Aurangabad', state: 'Maharashtra', lat: 19.8762, lon: 75.3433 },
+        { name: 'Lonavala', state: 'Maharashtra', lat: 18.7557, lon: 73.4091 },
+        { name: 'Mahabaleshwar', state: 'Maharashtra', lat: 17.9307, lon: 73.6477 },
+        { name: 'Shirdi', state: 'Maharashtra', lat: 19.7645, lon: 74.4762 },
+        { name: 'Alibag', state: 'Maharashtra', lat: 18.6584, lon: 72.8773 },
+        { name: 'Solapur', state: 'Maharashtra', lat: 17.6599, lon: 75.9064 },
+        { name: 'Kolhapur', state: 'Maharashtra', lat: 16.7050, lon: 74.2433 },
+        { name: 'Navi Mumbai', state: 'Maharashtra', lat: 19.0330, lon: 73.0297 },
+        { name: 'Bengaluru', state: 'Karnataka', lat: 12.9716, lon: 77.5946 },
+        { name: 'Whitefield', state: 'Bengaluru, Karnataka', lat: 12.9698, lon: 77.7500 },
+        { name: 'Koramangala', state: 'Bengaluru, Karnataka', lat: 12.9352, lon: 77.6245 },
+        { name: 'Mysuru', state: 'Karnataka', lat: 12.2958, lon: 76.6394 },
+        { name: 'Mangaluru', state: 'Karnataka', lat: 12.9141, lon: 74.8560 },
+        { name: 'Hubballi', state: 'Karnataka', lat: 15.3647, lon: 75.1240 },
+        { name: 'Madikeri (Coorg)', state: 'Karnataka', lat: 12.4244, lon: 75.7382 },
+        { name: 'Chikmagalur', state: 'Karnataka', lat: 13.3161, lon: 75.7720 },
+        { name: 'Hampi', state: 'Karnataka', lat: 15.3350, lon: 76.4600 },
+        { name: 'Gokarna', state: 'Karnataka', lat: 14.5479, lon: 74.3188 },
+        { name: 'Udupi', state: 'Karnataka', lat: 13.3409, lon: 74.7421 },
+        { name: 'Chennai', state: 'Tamil Nadu', lat: 13.0827, lon: 80.2707 },
+        { name: 'Adyar', state: 'Chennai, Tamil Nadu', lat: 13.0012, lon: 80.2565 },
+        { name: 'Coimbatore', state: 'Tamil Nadu', lat: 11.0168, lon: 76.9558 },
+        { name: 'Madurai', state: 'Tamil Nadu', lat: 9.9252, lon: 78.1198 },
+        { name: 'Tiruchirappalli', state: 'Tamil Nadu', lat: 10.7905, lon: 78.7047 },
+        { name: 'Salem', state: 'Tamil Nadu', lat: 11.6643, lon: 78.1460 },
+        { name: 'Ooty', state: 'Tamil Nadu', lat: 11.4102, lon: 76.6950 },
+        { name: 'Kodaikanal', state: 'Tamil Nadu', lat: 10.2381, lon: 77.4892 },
+        { name: 'Mahabalipuram', state: 'Tamil Nadu', lat: 12.6269, lon: 80.1927 },
+        { name: 'Rameswaram', state: 'Tamil Nadu', lat: 9.2876, lon: 79.3129 },
+        { name: 'Kanyakumari', state: 'Tamil Nadu', lat: 8.0883, lon: 77.5385 },
+        { name: 'Thiruvananthapuram', state: 'Kerala', lat: 8.5241, lon: 76.9366 },
+        { name: 'Kochi', state: 'Kerala', lat: 9.9312, lon: 76.2673 },
+        { name: 'Kozhikode', state: 'Kerala', lat: 11.2588, lon: 75.7804 },
+        { name: 'Thrissur', state: 'Kerala', lat: 10.5276, lon: 76.2144 },
+        { name: 'Munnar', state: 'Kerala', lat: 10.0889, lon: 77.0595 },
+        { name: 'Alappuzha (Alleppey)', state: 'Kerala', lat: 9.4981, lon: 76.3388 },
+        { name: 'Wayanad', state: 'Kerala', lat: 11.6854, lon: 76.1320 },
+        { name: 'Varkala', state: 'Kerala', lat: 8.7379, lon: 76.7163 },
+        { name: 'Hyderabad', state: 'Telangana', lat: 17.3850, lon: 78.4867 },
+        { name: 'Gachibowli', state: 'Hyderabad, Telangana', lat: 17.4401, lon: 78.3489 },
+        { name: 'Secunderabad', state: 'Telangana', lat: 17.4399, lon: 78.4983 },
+        { name: 'Warangal', state: 'Telangana', lat: 17.9689, lon: 79.5941 },
+        { name: 'Amaravati', state: 'Andhra Pradesh', lat: 16.5062, lon: 80.6480 },
+        { name: 'Visakhapatnam', state: 'Andhra Pradesh', lat: 17.6868, lon: 83.2185 },
+        { name: 'Vijayawada', state: 'Andhra Pradesh', lat: 16.5062, lon: 80.6480 },
+        { name: 'Tirupati', state: 'Andhra Pradesh', lat: 13.6288, lon: 79.4192 },
+        { name: 'Araku Valley', state: 'Andhra Pradesh', lat: 18.3273, lon: 82.8775 },
+        { name: 'Ahmedabad', state: 'Gujarat', lat: 23.0225, lon: 72.5714 },
+        { name: 'Surat', state: 'Gujarat', lat: 21.1702, lon: 72.8311 },
+        { name: 'Vadodara', state: 'Gujarat', lat: 22.3072, lon: 73.1812 },
+        { name: 'Rajkot', state: 'Gujarat', lat: 22.3039, lon: 70.8022 },
+        { name: 'Bhuj (Kutch)', state: 'Gujarat', lat: 23.2420, lon: 69.6669 },
+        { name: 'Somnath', state: 'Gujarat', lat: 20.8880, lon: 70.4012 },
+        { name: 'Jaipur', state: 'Rajasthan', lat: 26.9124, lon: 75.7873 },
+        { name: 'Jodhpur', state: 'Rajasthan', lat: 26.2389, lon: 73.0243 },
+        { name: 'Udaipur', state: 'Rajasthan', lat: 24.5854, lon: 73.7125 },
+        { name: 'Pushkar', state: 'Rajasthan', lat: 26.4899, lon: 74.5511 },
+        { name: 'Mount Abu', state: 'Rajasthan', lat: 24.5926, lon: 72.7156 },
+        { name: 'Jaisalmer', state: 'Rajasthan', lat: 26.9157, lon: 70.9083 },
+        { name: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2599, lon: 77.4126 },
+        { name: 'Indore', state: 'Madhya Pradesh', lat: 22.7196, lon: 75.8577 },
+        { name: 'Jabalpur', state: 'Madhya Pradesh', lat: 23.1815, lon: 79.9864 },
+        { name: 'Gwalior', state: 'Madhya Pradesh', lat: 26.2183, lon: 78.1828 },
+        { name: 'Ujjain', state: 'Madhya Pradesh', lat: 23.1765, lon: 75.7885 },
+        { name: 'Pachmarhi', state: 'Madhya Pradesh', lat: 22.4674, lon: 78.4346 },
+        { name: 'Khajuraho', state: 'Madhya Pradesh', lat: 24.8318, lon: 79.9199 },
+        { name: 'Patna', state: 'Bihar', lat: 25.5941, lon: 85.1376 },
+        { name: 'Gaya', state: 'Bihar', lat: 24.7914, lon: 85.0002 },
+        { name: 'Bodh Gaya', state: 'Bihar', lat: 24.6961, lon: 84.9870 },
+        { name: 'Nalanda', state: 'Bihar', lat: 25.1357, lon: 85.4430 },
+        { name: 'Rajgir', state: 'Bihar', lat: 25.0182, lon: 85.4167 },
+        { name: 'Ranchi', state: 'Jharkhand', lat: 23.3441, lon: 85.3096 },
+        { name: 'Jamshedpur', state: 'Jharkhand', lat: 22.8046, lon: 86.2029 },
+        { name: 'Deoghar', state: 'Jharkhand', lat: 24.4852, lon: 86.6948 },
+        { name: 'Bokaro', state: 'Jharkhand', lat: 23.6693, lon: 86.1511 },
+        { name: 'Bhubaneswar', state: 'Odisha', lat: 20.2961, lon: 85.8245 },
+        { name: 'Cuttack', state: 'Odisha', lat: 20.4625, lon: 85.8830 },
+        { name: 'Puri', state: 'Odisha', lat: 19.8135, lon: 85.8312 },
+        { name: 'Konark', state: 'Odisha', lat: 19.8876, lon: 86.0945 },
+        { name: 'Raipur', state: 'Chhattisgarh', lat: 21.2514, lon: 81.6296 },
+        { name: 'Jagdalpur', state: 'Chhattisgarh', lat: 19.0748, lon: 82.0087 },
+        { name: 'Gurugram', state: 'Haryana', lat: 28.4595, lon: 77.0266 },
+        { name: 'Faridabad', state: 'Haryana', lat: 28.4089, lon: 77.3178 },
+        { name: 'Chandigarh', state: 'Chandigarh', lat: 30.7333, lon: 76.7794 },
+        { name: 'Ludhiana', state: 'Punjab', lat: 30.9010, lon: 75.8573 },
+        { name: 'Amritsar', state: 'Punjab', lat: 31.6340, lon: 74.8723 },
+        { name: 'Shimla', state: 'Himachal Pradesh', lat: 31.1048, lon: 77.1734 },
+        { name: 'Manali', state: 'Himachal Pradesh', lat: 32.2396, lon: 77.1887 },
+        { name: 'Dharamshala', state: 'Himachal Pradesh', lat: 32.2190, lon: 76.3234 },
+        { name: 'Kasol', state: 'Himachal Pradesh', lat: 32.0100, lon: 77.3150 },
+        { name: 'Dalhousie', state: 'Himachal Pradesh', lat: 32.5387, lon: 75.9710 },
+        { name: 'Kaza (Spiti Valley)', state: 'Himachal Pradesh', lat: 32.2461, lon: 78.0349 },
+        { name: 'Dehradun', state: 'Uttarakhand', lat: 30.3165, lon: 78.0322 },
+        { name: 'Haridwar', state: 'Uttarakhand', lat: 29.9457, lon: 78.1642 },
+        { name: 'Rishikesh', state: 'Uttarakhand', lat: 30.0869, lon: 78.2676 },
+        { name: 'Nainital', state: 'Uttarakhand', lat: 29.3919, lon: 79.4542 },
+        { name: 'Almora', state: 'Uttarakhand', lat: 29.5892, lon: 79.6467 },
+        { name: 'Srinagar', state: 'Jammu and Kashmir', lat: 34.0837, lon: 74.7973 },
+        { name: 'Gulmarg', state: 'Jammu and Kashmir', lat: 34.0484, lon: 74.3805 },
+        { name: 'Pahalgam', state: 'Jammu and Kashmir', lat: 34.0161, lon: 75.3150 },
+        { name: 'Sonamarg', state: 'Jammu and Kashmir', lat: 34.2996, lon: 75.2932 },
+        { name: 'Leh', state: 'Ladakh', lat: 34.1526, lon: 77.5771 },
+        { name: 'Kargil', state: 'Ladakh', lat: 34.5539, lon: 76.1349 },
+        { name: 'Guwahati', state: 'Assam', lat: 26.1445, lon: 91.7362 },
+        { name: 'Kaziranga', state: 'Assam', lat: 26.5775, lon: 93.1711 },
+        { name: 'Majuli', state: 'Assam', lat: 26.9504, lon: 94.1704 },
+        { name: 'Shillong', state: 'Meghalaya', lat: 25.5788, lon: 91.8933 },
+        { name: 'Cherrapunji (Sohra)', state: 'Meghalaya', lat: 25.2702, lon: 91.7323 },
+        { name: 'Tawang', state: 'Arunachal Pradesh', lat: 27.5861, lon: 91.8594 },
+        { name: 'Ziro', state: 'Arunachal Pradesh', lat: 27.5449, lon: 93.8197 },
+        { name: 'Gangtok', state: 'Sikkim', lat: 27.3389, lon: 88.6065 },
+        { name: 'Pelling', state: 'Sikkim', lat: 27.3197, lon: 88.2400 },
+        { name: 'Lachung', state: 'Sikkim', lat: 27.6891, lon: 88.7430 },
+        { name: 'Panaji', state: 'Goa', lat: 15.4909, lon: 73.8278 },
+        { name: 'Margao', state: 'Goa', lat: 15.2832, lon: 73.9862 },
+        { name: 'Puducherry', state: 'Puducherry', lat: 11.9416, lon: 79.8083 },
+        { name: 'Port Blair', state: 'Andaman and Nicobar Islands', lat: 11.6234, lon: 92.7265 }
+      ];
 
       let scene, camera, renderer;
       let earthGroup, earthMesh, cloudMesh, atmosMesh, starField, graticuleMesh, orbitRingA, orbitRingB;
@@ -1140,6 +1433,7 @@
       let spinBoostVelocity = 0;
 
       let currentPage = 'overview';
+      let satMapType = 'k';
       let fxMode = 'auto';
       let liveWeatherFx = 'sunny';
       let liveAqiFx = 'cloudy';
@@ -1153,7 +1447,20 @@
       let latestTelemetry = null;
       let selectedCalIso = null;
       let selectedClimateYear = 2050;
+      let selectedClimateMetric = 'temperature';
+      let selectedClimateScenario = 'ssp245';
+      let cachedPollutantProjection = null;
       let climateRequestSeq = 0;
+
+      const POLLUTANT_META = {
+        pm2_5: { label: 'PM2.5', fullName: 'Fine Particulate Matter (PM2.5)', unit: 'µg/m³', color: '#fb923c', safeLimit: 15 },
+        pm10:  { label: 'PM10',  fullName: 'Coarse Particulate Matter (PM10)', unit: 'µg/m³', color: '#facc15', safeLimit: 45 },
+        co2:   { label: 'CO₂',   fullName: 'Atmospheric Carbon Dioxide (CO₂)', unit: 'ppm',   color: '#f87171', safeLimit: 420 },
+        no2:   { label: 'NO₂',   fullName: 'Nitrogen Dioxide (NO₂)',           unit: 'µg/m³', color: '#c084fc', safeLimit: 25 },
+        o3:    { label: 'O₃',    fullName: 'Ground-Level Ozone (O₃)',          unit: 'µg/m³', color: '#38bdf8', safeLimit: 100 },
+        so2:   { label: 'SO₂',   fullName: 'Sulphur Dioxide (SO₂)',            unit: 'µg/m³', color: '#2dd4bf', safeLimit: 40 },
+        co:    { label: 'CO',    fullName: 'Carbon Monoxide (CO)',             unit: 'µg/m³', color: '#f472b6', safeLimit: 4000 }
+      };
 
       const flight = {
         active: false,
@@ -2141,7 +2448,7 @@
             cg.addColorStop(1, 'rgba(15, 23, 42, 0)');
             bgCtx.fillStyle = cg;
             bgCtx.beginPath();
-            bgCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+            fgCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
             bgCtx.fill();
           });
           return;
@@ -2235,7 +2542,16 @@
           rainDrops.forEach((d) => {
             d.x += wind;
             d.y += d.speed * (isThunder ? 1.35 : 1);
-            if (d.y > h) { d.y = -20; d.x = Math.random() * (w + 100); }
+            if (d.y > h) {
+              if (Math.random() < 0.28) {
+                fgCtx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+                fgCtx.beginPath();
+                fgCtx.ellipse(d.x, h - 6, 6, 1.8, 0, 0, Math.PI * 2);
+                fgCtx.stroke();
+              }
+              d.y = -20;
+              d.x = Math.random() * (w + 100);
+            }
             if (d.x < -20) d.x = w + 20;
             fgCtx.globalAlpha = d.alpha;
             fgCtx.beginPath();
@@ -2502,42 +2818,6 @@
         return fallbackFx;
       }
 
-      /**
-       * Resolves the single authoritative weather effect ('thunder', 'snow', 'fog', 'rain',
-       * 'sunny', 'partlysunny', 'cloudy') from weather code, label, temperature, and rain chance.
-       */
-      function resolveWeatherFx({ wmoCode, condLabel = '', tempC = null, rainChance = 0, trigger = '' }) {
-        const trigFx = mapBackendTriggerToFx(trigger, '');
-        if (trigFx === 'thunder' || isThunderCondition(wmoCode, condLabel, rainChance, 0)) {
-          return 'thunder';
-        }
-        if (trigFx === 'snow' || isSnowCondition(wmoCode, tempC, 0, rainChance, condLabel)) {
-          return 'snow';
-        }
-        const tVal = tempC == null || Number.isNaN(Number(tempC)) ? null : Number(tempC);
-        if (tVal !== null && tVal < 0) {
-          return 'snow';
-        }
-        const lbl = String(condLabel || '').toLowerCase();
-        if (trigFx === 'fog' || lbl.includes('fog') || lbl.includes('hazy') || lbl.includes('mist') || Number(wmoCode) === 45 || Number(wmoCode) === 48) {
-          return 'fog';
-        }
-        if (trigFx === 'rain' || lbl.includes('rain') || lbl.includes('drizzle') || lbl.includes('shower') || (Number(wmoCode) >= 51 && Number(wmoCode) <= 82)) {
-          return 'rain';
-        }
-        const isNightNow = isNightHour24();
-        if (!isNightNow && (lbl.includes('scattered') || lbl.includes('partly') || Number(wmoCode) === 2)) {
-          return 'partlysunny';
-        }
-        if (!isNightNow && (lbl.includes('sun') || lbl.includes('clear') || lbl.includes('dry') || Number(wmoCode) === 0 || Number(wmoCode) === 1)) {
-          return 'sunny';
-        }
-        if (lbl.includes('cloud') || lbl.includes('overcast') || Number(wmoCode) === 3) {
-          return 'cloudy';
-        }
-        return getWmoMeta(wmoCode).fx;
-      }
-
       function normalizeFrontendRain(wmoCode, rawChance, hasZeroPrecip = false, hourCode = null, tempC = null, condLabel = '') {
         const code = Number(wmoCode ?? 0);
         const hCode = Number(hourCode ?? code);
@@ -2572,31 +2852,69 @@
         const q = String(rawQuery || '').trim();
         if (!q) return null;
         const lowerQ = q.toLowerCase();
+        const cleanBase = lowerQ.split(',')[0].trim();
+        if (lowerQ === 'salt lake city' || lowerQ === 'salt lake' || lowerQ === 'bidhannagar') {
+          return { name: 'Salt Lake City', country: 'India', lat: 22.5867, lon: 88.4172 };
+        }
         if (lowerQ === 'north pole') return { name: 'North Pole', country: 'Arctic', lat: 90.0, lon: 0.0 };
         if (lowerQ === 'south pole') return { name: 'South Pole', country: 'Antarctica', lat: -90.0, lon: 0.0 };
-        if (lowerQ === 'gulmarg') return { name: 'Gulmarg', country: 'India', lat: 34.0484, lon: 74.3805 };
-        if (lowerQ === 'ladakh') return { name: 'Leh', country: 'India', lat: 34.1526, lon: 77.5771 };
-        if (lowerQ === 'himachal pradesh' || lowerQ === 'himachal') return { name: 'Shimla', country: 'India', lat: 31.1048, lon: 77.1734 };
-        const hub = INDIAN_STATE_HUBS[lowerQ];
+        const hub = INDIAN_STATE_HUBS[lowerQ] || INDIAN_STATE_HUBS[cleanBase];
         if (hub) return { ...hub };
+
+        const dirCity = INDIA_CITIES_DIRECTORY.find(
+          (item) =>
+            item.name.toLowerCase() === lowerQ ||
+            item.name.toLowerCase() === cleanBase ||
+            `${item.name.toLowerCase()}, ${item.state.toLowerCase()}` === lowerQ
+        );
+        if (dirCity) {
+          return { name: dirCity.name, country: 'India', lat: dirCity.lat, lon: dirCity.lon };
+        }
 
         try {
           const res = await fetch(
-            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en&format=json`
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=en&format=json`
           );
           const data = await res.json();
           const list = data.results || [];
-          if (!list.length) return null;
-          const pick = list.find((item) => item.country_code === 'IN') || list[0];
-          return {
-            name: pick.name,
-            country: pick.country || 'Earth',
-            lat: Number(pick.latitude),
-            lon: Number(pick.longitude)
-          };
-        } catch (_) {
-          return null;
-        }
+          if (list.length) {
+            const pick = list.find((item) => item.country_code === 'IN') || list[0];
+            return {
+              name: pick.name,
+              country: pick.country || 'Earth',
+              lat: Number(pick.latitude),
+              lon: Number(pick.longitude)
+            };
+          }
+        } catch (_) {}
+
+        try {
+          const nomRes = await fetch(
+            `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q + ', India')}&format=json&limit=3&addressdetails=1`
+          );
+          if (nomRes.ok) {
+            const nomList = await nomRes.json();
+            if (Array.isArray(nomList) && nomList.length) {
+              const top = nomList[0];
+              const addr = top.address || {};
+              const resolvedName =
+                addr.suburb ||
+                addr.neighbourhood ||
+                addr.town ||
+                addr.city ||
+                addr.village ||
+                String(top.display_name || q).split(',')[0].trim();
+              return {
+                name: resolvedName,
+                country: addr.country || 'India',
+                lat: Number(top.lat),
+                lon: Number(top.lon)
+              };
+            }
+          }
+        } catch (_) {}
+
+        return null;
       }
 
       async function fetchCityAndOpen(cityObj, shouldZoom = true) {
@@ -2606,7 +2924,7 @@
           lat: Number(cityObj.lat),
           lon: Number(cityObj.lon)
         };
-
+        cachedPollutantProjection = null;
         const latStr = `${Math.abs(selectedCity.lat).toFixed(2)}°${selectedCity.lat >= 0 ? 'N' : 'S'}`;
         const lonStr = `${Math.abs(selectedCity.lon).toFixed(2)}°${selectedCity.lon >= 0 ? 'E' : 'W'}`;
         selectedCityLocalHour = estimateHourFromLongitude(selectedCity.lon);
@@ -2705,6 +3023,12 @@
             const backendVerdict = String(rainData.ai_verdict || '').toLowerCase();
             const isExplicitSunnySky = !rawCond && wmoCode <= 1;
 
+            const snowDetectedNow = (
+              isSnowCondition(effectiveSkyCode, tb.temperature_c, precipNowVal, rawMidChance, rawCond) ||
+              isSnowCondition(firstHourCode, tb.temperature_c, precipNowVal, rawMidChance, '') ||
+              trigUpper.includes('SNOW') ||
+              backendVerdict.includes('snow')
+            );
             const thunderDetectedNow = (
               isThunderCondition(wmoCode, rawCond, rawMidChance, precipNowVal, tb.temperature_c) ||
               isThunderCondition(firstHourCode, '', rawMidChance, precipNowVal, tb.temperature_c) ||
@@ -2712,12 +3036,6 @@
               backendVerdict.includes('thunder') ||
               backendVerdict.includes('heavy rain') ||
               (!snowDetectedNow && !isExplicitSunnySky && rawMidChance >= 85)
-            );
-            const snowDetectedNow = (
-              isSnowCondition(effectiveSkyCode, tb.temperature_c, precipNowVal, rawMidChance, rawCond) ||
-              isSnowCondition(firstHourCode, tb.temperature_c, precipNowVal, rawMidChance, '') ||
-              trigUpper.includes('SNOW') ||
-              backendVerdict.includes('snow')
             );
             const finalThunderNow = !snowDetectedNow && thunderDetectedNow;
 
@@ -2955,7 +3273,7 @@
 
         try {
           const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${selectedCity.lat}&longitude=${selectedCity.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=weather_code,precipitation_probability,surface_pressure,cape,boundary_layer_height,wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_direction_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
-          const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${selectedCity.lat}&longitude=${selectedCity.lon}&current=us_aqi,pm2_5,pm10`;
+          const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${selectedCity.lat}&longitude=${selectedCity.lon}&current=us_aqi,pm2_5,pm10&hourly=us_aqi,pm2_5,pm10&forecast_days=2&timezone=auto`;
           const [wRes, aRes] = await Promise.all([fetch(wUrl), fetch(aUrl)]);
           if (!wRes.ok || !aRes.ok) {
             throw new Error(`Open-Meteo HTTP ${wRes.status}/${aRes.status}`);
@@ -3076,6 +3394,32 @@
             };
           });
 
+          const aqHourly = aData.hourly || {};
+          const aqTimes = Array.isArray(aqHourly.time) ? aqHourly.time : [];
+          const aqUsList = Array.isArray(aqHourly.us_aqi) ? aqHourly.us_aqi : [];
+          const aqCurPrefix = String(aCur.time || cur.time || '').slice(0, 13);
+          let aqStartIdx = aqCurPrefix ? aqTimes.findIndex((tStr) => String(tStr).startsWith(aqCurPrefix)) : -1;
+          if (aqStartIdx < 0) aqStartIdx = 0;
+          const todayDateStr = String(aCur.time || cur.time || '').slice(0, 10);
+          const todayAqSlice = [];
+          const tmrwAqSlice = [];
+          for (let i = aqStartIdx; i < aqTimes.length; i++) {
+            const v = Number(aqUsList[i]);
+            if (!Number.isFinite(v) || v < 0) continue;
+            const dPart = String(aqTimes[i] || '').slice(0, 10);
+            if (!todayDateStr || dPart === todayDateStr) todayAqSlice.push(v);
+            else tmrwAqSlice.push(v);
+          }
+          const fbNextHrAqi = Number.isFinite(Number(aqUsList[aqStartIdx + 1]))
+            ? Math.round(Number(aqUsList[aqStartIdx + 1]))
+            : (aCur.us_aqi != null ? Math.round(aCur.us_aqi) : null);
+          const fbTodayAqi = todayAqSlice.length
+            ? Math.round(todayAqSlice.reduce((acc, n) => acc + n, 0) / todayAqSlice.length)
+            : (aCur.us_aqi != null ? Math.round(aCur.us_aqi) : null);
+          const fbTmrwAqi = tmrwAqSlice.length
+            ? Math.round(tmrwAqSlice.reduce((acc, n) => acc + n, 0) / tmrwAqSlice.length)
+            : (fbTodayAqi != null ? Math.round(fbTodayAqi * 1.04) : null);
+
           latestTelemetry = {
             city: selectedCity,
             observedIso: String(cur.time || ''),
@@ -3106,11 +3450,11 @@
             waqiStation: `${selectedCity.name} Regional Air Feed`,
             waqiDominant: 'pm25',
             waqiSource: 'Open-Meteo Air Quality',
-            predictedAqiNextHour: aCur.us_aqi ?? null,
-            predictedAqiToday: aCur.us_aqi ?? null,
-            predictedAqiTomorrow: aCur.us_aqi != null ? Math.round(aCur.us_aqi * 1.04) : null,
-            predictedTodayRange: aCur.us_aqi != null ? `${Math.max(0, Math.round(aCur.us_aqi - 15))}-${Math.min(500, Math.round(aCur.us_aqi + 15))}` : null,
-            predictedTomorrowRange: aCur.us_aqi != null ? `${Math.max(0, Math.round(aCur.us_aqi * 1.04 - 15))}-${Math.min(500, Math.round(aCur.us_aqi * 1.04 + 15))}` : null,
+            predictedAqiNextHour: fbNextHrAqi,
+            predictedAqiToday: fbTodayAqi,
+            predictedAqiTomorrow: fbTmrwAqi,
+            predictedTodayRange: fbTodayAqi != null ? `${Math.max(0, Math.round(fbTodayAqi - 15))}-${Math.min(500, Math.round(fbTodayAqi + 15))}` : null,
+            predictedTomorrowRange: fbTmrwAqi != null ? `${Math.max(0, Math.round(fbTmrwAqi - 15))}-${Math.min(500, Math.round(fbTmrwAqi + 15))}` : null,
             pm25: aCur.pm2_5 ?? '--',
             pm10: aCur.pm10 ?? '--',
             climate2050: null,
@@ -3236,10 +3580,10 @@
           const bandEl = document.getElementById('ov-aqi-range-band');
           if (markerEl && bandEl) {
             if (t.waqiAqi != null && !Number.isNaN(Number(t.waqiAqi))) {
-              const v = Number(t.waqiAqi);
-              const pct = Math.max(2, Math.min(98, (v / 350) * 100));
-              const lowPct = Math.max(0, Math.min(96, (Math.max(0, v - 15) / 350) * 100));
-              const highPct = Math.max(lowPct + 4, Math.min(100, (Math.min(500, v + 15) / 350) * 100));
+              const v = Math.max(0, Math.min(500, Number(t.waqiAqi)));
+              const pct = Math.max(1.5, Math.min(99.2, (v / 500) * 100));
+              const lowPct = Math.max(0, Math.min(98, (Math.max(0, v - 15) / 500) * 100));
+              const highPct = Math.max(lowPct + 2.5, Math.min(100, (Math.min(500, v + 15) / 500) * 100));
               markerEl.style.left = `${pct}%`;
               markerEl.style.borderColor = waqiCat.color;
               bandEl.style.left = `${lowPct}%`;
@@ -3353,6 +3697,15 @@
 
         renderClimateTrajectoryChart(baseYear, baseTemp, targetYear, projVal);
 
+        const chartTitleEl = document.getElementById('climate-chart-title');
+        const chartSubEl = document.getElementById('climate-chart-subtitle');
+        const legLineEl = document.getElementById('climate-legend-line');
+        const legBandEl = document.getElementById('climate-legend-band');
+        if (chartTitleEl) chartTitleEl.textContent = 'Decadal Warming Trajectory & Uncertainty Band';
+        if (chartSubEl) chartSubEl.textContent = 'Tap any year node or switch the metric dropdown above to inspect historical & future pollutant levels';
+        if (legLineEl) legLineEl.innerHTML = '<span class="w-2.5 h-0.5 bg-amber-400 inline-block rounded"></span>Projected Mean °C';
+        if (legBandEl) legBandEl.innerHTML = '<span class="w-2.5 h-2.5 bg-sky-400/25 border border-sky-400/50 inline-block rounded-sm"></span>Envelope';
+
         const advEl = document.getElementById('sub-climate-advisories');
         if (advEl) {
           advEl.innerHTML = `
@@ -3461,6 +3814,240 @@
         });
       }
 
+      function computeFallbackPollutantProjection(t, scenario = 'ssp245', yearsBack = 6, yearsForward = 74) {
+        const currentYear = new Date().getFullYear();
+        const ratesMap = {
+          ssp126: { pm2_5: -0.028, pm10: -0.025, no2: -0.032, o3: -0.010, so2: -0.035, co: -0.025, co2_step: 1.4 },
+          ssp245: { pm2_5: -0.008, pm10: -0.006, no2: -0.010, o3: 0.003,  so2: -0.012, co: -0.008, co2_step: 2.4 },
+          ssp585: { pm2_5: 0.018,  pm10: 0.016,  no2: 0.020,  o3: 0.012,  so2: 0.015,  co: 0.014,  co2_step: 3.8 }
+        };
+        const rates = ratesMap[scenario] || ratesMap.ssp245;
+        const pm25Live = t.pm25 !== '--' && !Number.isNaN(Number(t.pm25)) ? Number(t.pm25) : 42.0;
+        const pm10Live = t.pm10 !== '--' && !Number.isNaN(Number(t.pm10)) ? Number(t.pm10) : 78.0;
+        const base = {
+          pm2_5: pm25Live,
+          pm10: pm10Live,
+          no2: Number((pm25Live * 0.58).toFixed(2)),
+          o3: 48.0,
+          so2: Number((pm25Live * 0.26).toFixed(2)),
+          co: Number((380 + pm25Live * 4.2).toFixed(2)),
+          co2: Number((426.0 + Math.max(0, currentYear - 2026) * 2.4).toFixed(2))
+        };
+
+        const timeline = [];
+        for (let yr = currentYear - yearsBack; yr <= currentYear + yearsForward; yr++) {
+          const delta = yr - currentYear;
+          const row = {
+            year: yr,
+            type: delta < 0 ? 'historical' : (delta === 0 ? 'current' : 'projected')
+          };
+          ['pm2_5', 'pm10', 'no2', 'o3', 'so2', 'co'].forEach((pol) => {
+            row[pol] = Number(Math.max(0.1, base[pol] * Math.pow(1 + rates[pol], delta)).toFixed(2));
+          });
+          row.co2 = Number(Math.max(280, base.co2 + rates.co2_step * delta).toFixed(2));
+          timeline.push(row);
+        }
+
+        const first = timeline[0];
+        const last = timeline[timeline.length - 1];
+        const percent_change = {};
+        Object.keys(POLLUTANT_META).forEach((k) => {
+          percent_change[k] = first[k] ? Number((((last[k] - first[k]) / first[k]) * 100).toFixed(1)) : 0;
+        });
+
+        return {
+          scenario,
+          current_year: currentYear,
+          baseline_current: base,
+          percent_change,
+          timeline
+        };
+      }
+
+      function renderPollutantProjectionView(t, projData, metricKey, targetYear) {
+        const meta = POLLUTANT_META[metricKey] || POLLUTANT_META.pm2_5;
+        const currentYear = Number(projData.current_year || new Date().getFullYear());
+        const timeline = Array.isArray(projData.timeline) ? projData.timeline : [];
+        if (!timeline.length) return;
+
+        const headingEl = document.getElementById('climate-year-heading');
+        if (headingEl) headingEl.textContent = `${meta.label} · ${targetYear}`;
+
+        const sliderEl = document.getElementById('climate-year-slider');
+        if (sliderEl && Number(sliderEl.value) !== targetYear) sliderEl.value = targetYear;
+
+        document.querySelectorAll('.climate-preset').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.climateYear) === targetYear);
+        });
+
+        const firstRow = timeline[0];
+        const currentRow = timeline.find((r) => Number(r.year) === currentYear) || timeline[Math.min(6, timeline.length - 1)];
+        const targetRow = timeline.reduce((best, r) =>
+          Math.abs(Number(r.year) - targetYear) < Math.abs(Number(best.year) - targetYear) ? r : best
+        , timeline[timeline.length - 1]);
+
+        const pastVal = Number(firstRow[metricKey] ?? 0);
+        const curVal = Number(currentRow[metricKey] ?? 0);
+        const futVal = Number(targetRow[metricKey] ?? 0);
+
+        const histDeltaPct = pastVal ? (((curVal - pastVal) / pastVal) * 100) : 0;
+        const futDeltaPct = curVal ? (((futVal - curVal) / curVal) * 100) : 0;
+        const futSign = futDeltaPct >= 0 ? '+' : '';
+        const histSign = histDeltaPct >= 0 ? '+' : '';
+        const isIncreasing = futDeltaPct > 1.5;
+        const isImproving = futDeltaPct < -1.5;
+
+        const statusBadge = isIncreasing
+          ? { text: 'Rising Trajectory', cls: 'text-rose-300 border-rose-400/50 bg-rose-500/15' }
+          : isImproving
+            ? { text: 'Declining Trajectory', cls: 'text-emerald-300 border-emerald-400/50 bg-emerald-500/15' }
+            : { text: 'Stabilizing Trend', cls: 'text-amber-300 border-amber-400/50 bg-amber-500/15' };
+
+        document.getElementById('sub-climate-content').innerHTML = `
+          <div class="prediction-card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs text-slate-300 font-semibold">Historical (${firstRow.year})</span>
+              <span class="prediction-badge">📜 Past</span>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-200 mt-2">${pastVal.toFixed(1)} <span class="text-xs font-mono text-slate-400">${meta.unit}</span></div>
+            <div class="text-[11px] text-slate-300 mt-1">Change to ${currentYear}: <strong>${histSign}${histDeltaPct.toFixed(1)}%</strong></div>
+          </div>
+          <div class="prediction-card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs text-sky-200 font-semibold">Current Baseline (${currentYear})</span>
+              <span class="prediction-badge">📍 Live</span>
+            </div>
+            <div class="text-2xl font-extrabold text-sky-300 mt-2">${curVal.toFixed(1)} <span class="text-xs font-mono text-sky-200">${meta.unit}</span></div>
+            <div class="text-[11px] text-sky-200 mt-1">${meta.fullName}</div>
+          </div>
+          <div class="prediction-card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs text-amber-200 font-semibold">Projected (${targetRow.year})</span>
+              <span class="prediction-badge">🔮 Forecast</span>
+            </div>
+            <div class="text-2xl font-extrabold mt-2" style="color:${meta.color}">${futVal.toFixed(1)} <span class="text-xs font-mono text-slate-300">${meta.unit}</span></div>
+            <div class="text-[11px] text-slate-300 mt-1">WHO Guideline Ref: ${meta.safeLimit} ${meta.unit}</div>
+          </div>
+          <div class="prediction-card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs text-sky-200 font-semibold">Future Shift (${currentYear}→${targetRow.year})</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadge.cls}">${statusBadge.text}</span>
+            </div>
+            <div class="text-2xl font-extrabold ${isIncreasing ? 'text-rose-300' : isImproving ? 'text-emerald-300' : 'text-amber-300'} mt-2">${futSign}${futDeltaPct.toFixed(1)}%</div>
+            <div class="text-[11px] text-slate-400 mt-1">Pathway: ${String(projData.scenario || selectedClimateScenario).toUpperCase()}</div>
+          </div>
+        `;
+
+        const chartTitleEl = document.getElementById('climate-chart-title');
+        const chartSubEl = document.getElementById('climate-chart-subtitle');
+        const legLineEl = document.getElementById('climate-legend-line');
+        const legBandEl = document.getElementById('climate-legend-band');
+        if (chartTitleEl) chartTitleEl.textContent = `${meta.fullName} — Historical & Future Projection (${firstRow.year}–2100)`;
+        if (chartSubEl) chartSubEl.textContent = `Solid line = Historical observations (${firstRow.year}–${currentYear}) · Dashed line = Scenario projection (${currentYear}–2100)`;
+        if (legLineEl) legLineEl.innerHTML = `<span class="w-2.5 h-0.5 inline-block rounded" style="background:${meta.color}"></span>Historical ${meta.label} (${meta.unit})`;
+        if (legBandEl) legBandEl.innerHTML = `<span class="w-3 h-0.5 border-t-2 border-dashed inline-block" style="border-color:${meta.color}"></span>Projected ${meta.label}`;
+
+        renderPollutantTrajectoryChart(timeline, metricKey, meta, currentYear, targetYear);
+
+        const advEl = document.getElementById('sub-climate-advisories');
+        if (advEl) {
+          advEl.innerHTML = `
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <div class="font-bold text-amber-300 mb-1">🏭 ${meta.label} Emission Drivers</div>
+              <p class="text-slate-300 leading-relaxed">${metricKey === 'co2' ? 'Driven by fossil fuel power generation, industrial combustion, and regional land-use change.' : `Influenced by vehicular exhaust, industrial stacks, construction dust, and seasonal stagnation in ${t.city.name}.`}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <div class="font-bold text-sky-300 mb-1">📉 Scenario Sensitivity (${String(projData.scenario).toUpperCase()})</div>
+              <p class="text-slate-300 leading-relaxed">Switching between SSP1-2.6 (Clean) and SSP5-8.5 (High Emissions) alters ${targetRow.year} ${meta.label} levels substantially.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <div class="font-bold text-emerald-300 mb-1">🛡️ Mitigation &amp; Health Target</div>
+              <p class="text-slate-300 leading-relaxed">Electrifying urban transit, clean industrial scrubbing, and green buffer zones help pull ${meta.label} toward ${meta.safeLimit} ${meta.unit}.</p>
+            </div>
+          `;
+        }
+      }
+
+      function renderPollutantTrajectoryChart(timeline, metricKey, meta, currentYear, activeYear) {
+        const svg = document.getElementById('climate-trajectory-svg');
+        if (!svg) return;
+
+        const keyYears = new Set([timeline[0].year, currentYear - 3, currentYear, 2030, 2040, 2050, 2060, 2075, 2090, 2100, activeYear]);
+        const nodes = timeline.filter((r) => keyYears.has(Number(r.year)));
+        if (!nodes.length) return;
+
+        const vals = nodes.map((n) => Number(n[metricKey] ?? 0));
+        const maxV = Math.max(...vals) * 1.12 || 10;
+        const minV = Math.max(0, Math.min(...vals) * 0.85);
+        const spanV = Math.max(0.5, maxV - minV);
+
+        const leftPad = 52, rightPad = 626, topPad = 24, bottomPad = 134;
+        const stepX = nodes.length > 1 ? (rightPad - leftPad) / (nodes.length - 1) : 0;
+
+        const pts = nodes.map((n, i) => ({
+          x: leftPad + i * stepX,
+          y: bottomPad - ((Number(n[metricKey]) - minV) / spanV) * (bottomPad - topPad),
+          year: Number(n.year),
+          val: Number(n[metricKey]),
+          type: n.type
+        }));
+
+        const curIdx = pts.findIndex((p) => p.year >= currentYear);
+        const histPts = curIdx >= 0 ? pts.slice(0, curIdx + 1) : pts;
+        const projPts = curIdx >= 0 ? pts.slice(curIdx) : [];
+
+        const histPath = buildSmoothPath(histPts);
+        const projPath = projPts.length > 1 ? buildSmoothPath(projPts) : '';
+        const fullArea = `${buildSmoothPath(pts)} L ${pts[pts.length - 1].x.toFixed(1)} ${bottomPad} L ${pts[0].x.toFixed(1)} ${bottomPad} Z`;
+        const midV = ((maxV + minV) / 2);
+        const midY = ((topPad + bottomPad) / 2).toFixed(1);
+        const fmtTick = (v) => v >= 100 ? Math.round(v) : v.toFixed(1);
+
+        let html = `
+          <defs>
+            <linearGradient id="polAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${meta.color}" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="${meta.color}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <line x1="${leftPad}" y1="${topPad}" x2="${rightPad}" y2="${topPad}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4" />
+          <line x1="${leftPad}" y1="${midY}" x2="${rightPad}" y2="${midY}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4" />
+          <line x1="${leftPad}" y1="${bottomPad}" x2="${rightPad}" y2="${bottomPad}" stroke="rgba(148,163,184,0.24)" />
+          <text x="6" y="${topPad + 4}" fill="#64748b" font-size="10" font-family="monospace">${fmtTick(maxV)}</text>
+          <text x="6" y="${Number(midY) + 3}" fill="#64748b" font-size="10" font-family="monospace">${fmtTick(midV)}</text>
+          <text x="6" y="${bottomPad + 3}" fill="#64748b" font-size="10" font-family="monospace">${fmtTick(minV)}</text>
+          <path d="${fullArea}" fill="url(#polAreaGrad)" />
+          ${histPath ? `<path d="${histPath}" fill="none" stroke="${meta.color}" stroke-width="3.2" stroke-linecap="round" />` : ''}
+          ${projPath ? `<path d="${projPath}" fill="none" stroke="${meta.color}" stroke-width="3.0" stroke-dasharray="6 4" stroke-linecap="round" />` : ''}
+        `;
+
+        pts.forEach((pt) => {
+          const isSelected = pt.year === activeYear;
+          const isCurrent = pt.year === currentYear;
+          const valLabel = pt.val >= 100 ? Math.round(pt.val) : pt.val.toFixed(1);
+          html += `
+            <g class="climate-node" data-year="${pt.year}" style="cursor:pointer;">
+              ${isCurrent ? `<line x1="${pt.x.toFixed(1)}" y1="${topPad}" x2="${pt.x.toFixed(1)}" y2="${bottomPad}" stroke="rgba(56,189,248,0.35)" stroke-dasharray="2 3" />` : ''}
+              ${isSelected ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="9" fill="rgba(255,255,255,0.2)" />` : ''}
+              <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${isSelected ? '5.4' : isCurrent ? '4.8' : '3.8'}"
+                fill="${isSelected ? '#ffffff' : isCurrent ? '#38bdf8' : meta.color}" stroke="#0f172a" stroke-width="1.5" />
+              <text x="${pt.x.toFixed(1)}" y="${(pt.y - 10).toFixed(1)}" text-anchor="middle"
+                fill="${isSelected ? '#ffffff' : '#e2e8f0'}" font-size="${isSelected ? '11' : '9.5'}" font-weight="${isSelected ? '800' : '600'}">${valLabel}</text>
+              <text x="${pt.x.toFixed(1)}" y="${bottomPad + 16}" text-anchor="middle"
+                fill="${isSelected ? '#fbbf24' : isCurrent ? '#38bdf8' : '#94a3b8'}" font-size="10" font-weight="${isSelected || isCurrent ? '800' : '600'}">${pt.year}</text>
+            </g>
+          `;
+        });
+
+        svg.innerHTML = html;
+        svg.querySelectorAll('.climate-node').forEach((nodeEl) => {
+          nodeEl.addEventListener('click', () => {
+            const yr = Number(nodeEl.getAttribute('data-year'));
+            if (yr >= 2026) updateClimateProjectionForYear(yr);
+          });
+        });
+      }
+
       async function updateClimateProjectionForYear(rawYear) {
         if (!latestTelemetry) return;
         const clampedYear = Math.min(2100, Math.max(2026, Number(rawYear) || 2050));
@@ -3469,6 +4056,35 @@
         if (yearInput && Number(yearInput.value) !== clampedYear) yearInput.value = clampedYear;
 
         const seq = ++climateRequestSeq;
+
+        if (selectedClimateMetric !== 'temperature') {
+          const cacheKey = `${latestTelemetry.city.name.toLowerCase()}:${selectedClimateScenario}`;
+          if (cachedPollutantProjection && cachedPollutantProjection._cacheKey === cacheKey) {
+            renderPollutantProjectionView(latestTelemetry, cachedPollutantProjection, selectedClimateMetric, clampedYear);
+            return;
+          }
+          try {
+            const data = await fetchBackendJson(
+              `/pollutant-projection?location=${encodeURIComponent(latestTelemetry.city.name)}&scenario=${encodeURIComponent(selectedClimateScenario)}&years_back=6&years_forward=74`,
+              12000
+            );
+            if (seq !== climateRequestSeq) return;
+            if (data && Array.isArray(data.timeline)) {
+              data._cacheKey = cacheKey;
+              cachedPollutantProjection = data;
+              renderPollutantProjectionView(latestTelemetry, data, selectedClimateMetric, clampedYear);
+              return;
+            }
+          } catch (_) {}
+
+          if (seq !== climateRequestSeq) return;
+          const fallbackProj = computeFallbackPollutantProjection(latestTelemetry, selectedClimateScenario, 6, 74);
+          fallbackProj._cacheKey = cacheKey;
+          cachedPollutantProjection = fallbackProj;
+          renderPollutantProjectionView(latestTelemetry, fallbackProj, selectedClimateMetric, clampedYear);
+          return;
+        }
+
         if (clampedYear === 2050 && latestTelemetry.climate2050) {
           renderClimateCards(latestTelemetry, { ...latestTelemetry.climate2050, target_year: 2050 });
           return;
@@ -3976,8 +4592,8 @@
         const floodPct = probs['Flood Risk'] ?? Math.min(95, Math.round(t.rainChance * 0.7));
         const firePct = probs['Wildfire Thermal Alert'] ?? Math.max(4, Math.round((t.temp - 24) * 3));
         const quakePct = probs['Earthquake Tectonic Warning'] ?? 8;
-        const satUrl = t.satellite?.satellite_map_link || `https://maps.google.com/?q=${t.city.lat},${t.city.lon}&t=k`;
-        const embedSatUrl = `https://maps.google.com/maps?q=${t.city.lat},${t.city.lon}&t=k&z=12&ie=UTF8&iwloc=&output=embed`;
+        const satUrl = t.satellite?.satellite_map_link || `https://maps.google.com/?q=${t.city.lat},${t.city.lon}&t=${satMapType}`;
+        const embedSatUrl = `https://maps.google.com/maps?q=${t.city.lat},${t.city.lon}&t=${satMapType}&z=12&ie=UTF8&iwloc=&output=embed`;
 
         const extLink = document.getElementById('sat-external-link');
         if (extLink) extLink.href = satUrl;
@@ -4006,12 +4622,27 @@
           </div>
         `;
 
+        const peakHazard = Math.max(floodPct, firePct, quakePct);
         const satWrap = document.getElementById('sat-imagery-wrapper');
         if (satWrap) {
           satWrap.innerHTML = `
             <div class="px-3.5 py-2.5 bg-slate-900/90 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="font-bold text-sky-200">🛰️ Live Orbital Satellite Imagery — ${t.city.name.toUpperCase()} (${t.city.lat.toFixed(4)}°, ${t.city.lon.toFixed(4)}°)</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-sat-layer="k" class="sat-layer-btn nav-pill py-1 px-2 text-[11px] ${satMapType === 'k' ? 'active' : ''}">Satellite</button>
+                <button type="button" data-sat-layer="h" class="sat-layer-btn nav-pill py-1 px-2 text-[11px] ${satMapType === 'h' ? 'active' : ''}">Hybrid</button>
+                <button type="button" data-sat-layer="p" class="sat-layer-btn nav-pill py-1 px-2 text-[11px] ${satMapType === 'p' ? 'active' : ''}">Terrain</button>
+              </div>
               <span class="font-mono text-slate-400">Primary Threat: ${t.satellite?.disaster_risk_assessment?.primary_threat_status || 'Normal (No Disaster Imminent)'}</span>
+            </div>
+            <div class="px-3.5 py-2 bg-slate-950/80 border-b border-white/10">
+              <div class="flex items-center justify-between text-[10.5px] font-mono text-slate-300 mb-1">
+                <span>🔥 Thermal &amp; Hazard Intensity Heatmap</span>
+                <span class="text-amber-300 font-bold">Peak Risk: ${peakHazard}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full overflow-hidden" style="background: linear-gradient(90deg, #10b981 0%, #f59e0b 55%, #ef4444 100%);">
+                <div class="h-full bg-white/30" style="width: ${Math.min(100, Math.max(6, peakHazard))}%;"></div>
+              </div>
             </div>
             <div class="relative w-full h-64 sm:h-96 bg-slate-950">
               <iframe
@@ -4023,6 +4654,12 @@
               ></iframe>
             </div>
           `;
+          satWrap.querySelectorAll('.sat-layer-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              satMapType = btn.getAttribute('data-sat-layer') || 'k';
+              renderAllPages();
+            });
+          });
         }
 
         const wrfMetrics = t.wrf?.simulated_atmospheric_metrics || {};
@@ -4636,12 +5273,30 @@
                   longitude: hub.lon
                 }));
 
-              const res = await fetch(
-                `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en&format=json`
+              const dirMatches = INDIA_CITIES_DIRECTORY
+                .filter((item) => item.name.toLowerCase().includes(lowerQ) || item.state.toLowerCase().includes(lowerQ))
+                .map((item) => ({
+                  name: item.name,
+                  admin1: item.state,
+                  country: 'India',
+                  latitude: item.lat,
+                  longitude: item.lon
+                }));
+
+              const localMatches = [...hubMatches, ...dirMatches].filter(
+                (item, idx, arr) => arr.findIndex((other) => other.name.toLowerCase() === item.name.toLowerCase() && other.admin1 === item.admin1) === idx
               );
-              const data = await res.json();
-              const apiList = data.results || [];
-              const list = [...hubMatches, ...apiList].slice(0, 6);
+
+              let apiList = [];
+              try {
+                const res = await fetch(
+                  `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en&format=json`
+                );
+                const data = await res.json();
+                apiList = data.results || [];
+              } catch (_) {}
+
+              const list = [...localMatches, ...apiList].slice(0, 8);
               if (!list.length) {
                 dropEl.classList.add('hidden');
                 return;
@@ -4747,6 +5402,21 @@
 
         const climateYearInput = document.getElementById('climate-target-year');
         const climateYearSlider = document.getElementById('climate-year-slider');
+        const climatePollutantSelect = document.getElementById('climate-pollutant-select');
+        const climateScenarioSelect = document.getElementById('climate-scenario-select');
+        if (climatePollutantSelect) {
+          climatePollutantSelect.addEventListener('change', () => {
+            selectedClimateMetric = climatePollutantSelect.value || 'temperature';
+            updateClimateProjectionForYear(selectedClimateYear);
+          });
+        }
+        if (climateScenarioSelect) {
+          climateScenarioSelect.addEventListener('change', () => {
+            selectedClimateScenario = climateScenarioSelect.value || 'ssp245';
+            cachedPollutantProjection = null;
+            updateClimateProjectionForYear(selectedClimateYear);
+          });
+        }
         climateYearInput.addEventListener('change', () => updateClimateProjectionForYear(climateYearInput.value));
         climateYearInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') updateClimateProjectionForYear(climateYearInput.value);

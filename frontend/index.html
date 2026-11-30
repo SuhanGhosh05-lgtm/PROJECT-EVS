@@ -66,6 +66,12 @@
       pointer-events: none;
     }
 
+    #globe-layer.fx-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     #globe-container, #fallback-globe-canvas {
       position: absolute;
       inset: 0;
@@ -537,61 +543,72 @@
 
   <!-- Top navigation & search bar -->
   <header id="top-hud" class="top-hud">
-    <div class="glass-bar px-2 py-1 sm:px-2.5 sm:py-1.5 flex items-center gap-1.5 sm:gap-2">
-      <div class="flex items-center gap-1.5 sm:gap-2 pr-1.5 sm:pr-2 border-r border-white/10 shrink-0">
+    <div class="glass-bar px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center gap-2 sm:gap-2.5 shadow-xl">
+      <div class="flex items-center gap-2 pr-2 sm:pr-2.5 border-r border-white/10 shrink-0">
         <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
-        <span class="font-extrabold text-xs sm:text-sm tracking-wide text-sky-100">Klima</span>
+        <span class="font-extrabold text-xs sm:text-sm tracking-tight text-sky-100">Klima</span>
+        <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M3.6 9h16.8"></path>
+          <path d="M3.6 15h16.8"></path>
+          <path d="M12 3a14.5 14.5 0 0 1 0 18"></path>
+          <path d="M12 3a14.5 14.5 0 0 0 0 18"></path>
+        </svg>
       </div>
 
-      <div class="relative flex-1 min-w-[105px] flex items-center">
+      <div class="relative flex-1 min-w-[115px] flex items-center bg-slate-950/80 hover:bg-slate-900/90 focus-within:bg-slate-900/95 border border-sky-400/25 focus-within:border-sky-400/80 focus-within:ring-2 focus-within:ring-sky-400/20 rounded-full px-3 py-1 transition-all duration-150">
+        <svg class="w-3.5 h-3.5 text-sky-300/80 shrink-0 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
         <input
           id="city-input"
           type="text"
-          placeholder="Search any Indian state or city..."
-          class="w-full bg-transparent text-xs text-white placeholder-slate-400 outline-none px-1 py-0.5 pr-5"
+          placeholder="Search Indian state, city, station or coordinates..."
+          class="w-full bg-transparent text-xs text-white placeholder-slate-400 outline-none py-0.5 pr-1"
           autocomplete="off"
         />
         <button
           id="clear-city-btn"
           type="button"
           aria-label="Clear search"
-          class="hidden text-slate-400 hover:text-white text-xs px-1 leading-none cursor-pointer"
+          class="hidden text-slate-400 hover:text-white text-xs px-1.5 leading-none cursor-pointer"
         >×</button>
+        <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[9.5px] font-mono text-slate-400 shrink-0 select-none">Enter</span>
         <div
           id="suggestions-dropdown"
-          class="hidden absolute left-0 right-0 top-[calc(100%+8px)] rounded-xl bg-slate-950/95 border border-sky-400/25 shadow-2xl overflow-hidden z-40 max-h-72 overflow-y-auto"
+          class="hidden absolute left-0 right-0 top-[calc(100%+8px)] rounded-2xl bg-slate-950/95 border border-sky-400/30 shadow-2xl overflow-hidden z-40 max-h-72 overflow-y-auto backdrop-blur-xl"
         ></div>
       </div>
 
       <input
         id="backend-url-input"
-        type="text"
+        type="hidden"
         value="http://127.0.0.1:8000"
-        title="FastAPI Backend Base URL"
-        class="hidden lg:block w-40 bg-slate-900/80 border border-white/10 rounded-md px-2 py-0.5 text-[10.5px] font-mono text-sky-200 outline-none focus:border-sky-400"
       />
       <div class="flex items-center gap-1 shrink-0">
-        <button id="reconnect-btn" type="button" class="nav-pill px-2 py-0.5 text-[10.5px] sm:text-[11px]" title="Reconnect to FastAPI Backend">🔌 <span class="hidden sm:inline">Sync</span></button>
-        <button id="search-btn" type="button" class="nav-pill bg-sky-500/20 border-sky-400/40 text-sky-100 px-2 py-0.5 text-[10.5px] sm:text-[11px]">Zoom</button>
-        <button id="sun-toggle-btn" type="button" class="nav-pill border-amber-400/40 text-amber-200 px-2 py-0.5 text-[10.5px] sm:text-[11px]" title="Toggle between Contrasted Solar Mode and Classic Mode">☀️ <span class="hidden md:inline">Sun: Contrasted</span></button>
-        <button id="globe-view-btn" type="button" class="nav-pill px-2 py-0.5 text-[10.5px] sm:text-[11px]" title="Return to 3D Globe">🌍 <span class="hidden sm:inline">Globe</span></button>
+        <button id="reconnect-btn" type="button" class="nav-pill px-2.5 py-1 text-[10.5px] sm:text-[11px]" title="Reconnect to Backend">🔌 <span class="hidden sm:inline">Sync</span></button>
+        <button id="search-btn" type="button" class="nav-pill bg-sky-500/20 border-sky-400/45 text-sky-100 px-2.5 py-1 text-[10.5px] sm:text-[11px]">Zoom</button>
+        <button id="sun-toggle-btn" type="button" class="nav-pill border-amber-400/40 text-amber-200 px-2.5 py-1 text-[10.5px] sm:text-[11px]" title="Toggle between Contrasted Solar Mode and Classic Mode">☀️ <span class="hidden md:inline">Sun: Contrasted</span></button>
+        <button id="globe-view-btn" type="button" class="nav-pill px-2.5 py-1 text-[10.5px] sm:text-[11px]" title="Return to 3D Globe">🌍 <span class="hidden sm:inline">Globe</span></button>
       </div>
     </div>
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 pt-0.5">
       <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-        <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Kolkata" data-country="India" data-lat="22.5726" data-lon="88.3639">Kolkata</button>
-        <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Mumbai" data-country="India" data-lat="19.0760" data-lon="72.8777">Mumbai</button>
-        <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="New Delhi" data-country="India" data-lat="28.6139" data-lon="77.2090">New Delhi</button>
-        <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Tokyo" data-country="Japan" data-lat="35.6762" data-lon="139.6503">Japan</button>
-        <button type="button" class="chip nav-pill py-0.5 px-2 text-[10px] sm:text-[10.5px]" data-city="Reykjavik" data-country="Iceland" data-lat="64.1466" data-lon="-21.9426">Iceland</button>
+        <span class="hidden sm:inline-block text-[9.5px] font-mono uppercase tracking-wider text-slate-400 pr-1 shrink-0">Quick Hubs</span>
+        <button type="button" class="chip nav-pill py-0.5 px-2.5 text-[10px] sm:text-[10.5px] rounded-full" data-city="Kolkata" data-country="India" data-lat="22.5726" data-lon="88.3639">Kolkata</button>
+        <button type="button" class="chip nav-pill py-0.5 px-2.5 text-[10px] sm:text-[10.5px] rounded-full" data-city="Mumbai" data-country="India" data-lat="19.0760" data-lon="72.8777">Mumbai</button>
+        <button type="button" class="chip nav-pill py-0.5 px-2.5 text-[10px] sm:text-[10.5px] rounded-full" data-city="New Delhi" data-country="India" data-lat="28.6139" data-lon="77.2090">New Delhi</button>
+        <button type="button" class="chip nav-pill py-0.5 px-2.5 text-[10px] sm:text-[10.5px] rounded-full" data-city="Tokyo" data-country="Japan" data-lat="35.6762" data-lon="139.6503">Japan</button>
+        <button type="button" class="chip nav-pill py-0.5 px-2.5 text-[10px] sm:text-[10.5px] rounded-full" data-city="Reykjavik" data-country="Iceland" data-lat="64.1466" data-lon="-21.9426">Iceland</button>
       </div>
 
-      <div class="flex items-center gap-1 self-start sm:self-auto">
-        <span id="backend-status" class="glass-bar px-1.5 py-0.5 text-[9px] sm:text-[9.5px] leading-none font-mono text-amber-300 max-w-[175px] sm:max-w-[220px] truncate">API: Checking...</span>
-        <span id="backend-latency" class="glass-bar px-1.5 py-0.5 text-[9px] sm:text-[9.5px] leading-none font-mono text-slate-300">-- ms</span>
-        <span id="meteo-offline-pill" class="hidden px-1.5 py-0.5 rounded-md text-[9px] sm:text-[9.5px] leading-none font-mono font-bold text-rose-200 bg-rose-950/90 border border-rose-500/75">#offline</span>
-        <span id="coord-hud" class="hidden md:inline-block glass-bar px-2 py-0.5 text-[9.5px] leading-none font-mono text-sky-300">LAT 22.57°N · LON 88.36°E</span>
+      <div class="flex items-center gap-1.5 self-start sm:self-auto">
+        <span id="backend-status" class="glass-bar px-2 py-0.5 text-[9px] sm:text-[9.5px] leading-none font-mono text-amber-300 max-w-[175px] sm:max-w-[220px] truncate rounded-full">API: Checking...</span>
+        <span id="backend-latency" class="glass-bar px-2 py-0.5 text-[9px] sm:text-[9.5px] leading-none font-mono text-slate-300 rounded-full">-- ms</span>
+        <span id="meteo-offline-pill" class="hidden px-2 py-0.5 rounded-full text-[9px] sm:text-[9.5px] leading-none font-mono font-bold text-slate-300 bg-slate-800/90 border border-slate-500/70">#offline</span>
+        <span id="coord-hud" class="hidden md:inline-block glass-bar px-2.5 py-0.5 text-[9.5px] leading-none font-mono text-sky-300 rounded-full">LAT 22.57°N · LON 88.36°E</span>
       </div>
     </div>
   </header>
@@ -825,8 +842,8 @@
         <div class="glass-card p-4 sm:p-6 space-y-4 sm:space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-white">3. Multi-Year Climate Projection (<span id="climate-year-heading">2050</span>)</h2>
-              <p class="text-xs text-slate-400 mt-1">Interactive multi-decade warming curve, thermal envelope, and adaptation outlook (2026–2100)</p>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">3. Multi-Year Climate &amp; Pollutant Projection (<span id="climate-year-heading">2050</span>)</h2>
+              <p class="text-xs text-slate-400 mt-1">Select Temperature or any pollutant (PM2.5, PM10, CO₂, NO₂, O₃, SO₂, CO) to view historical change &amp; future trajectory</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <div class="flex items-center gap-1">
@@ -850,6 +867,37 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-950/60 border border-sky-400/25 rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="climate-pollutant-select" class="text-xs font-bold text-sky-200 shrink-0">📊 Metric / Pollutant:</label>
+              <select
+                id="climate-pollutant-select"
+                class="flex-1 bg-slate-900/95 border border-sky-400/40 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white outline-none focus:border-sky-300 cursor-pointer"
+              >
+                <option value="temperature">🌡️ Surface Temperature (°C)</option>
+                <option value="pm2_5">🌫️ PM2.5 — Fine Particulate Matter (µg/m³)</option>
+                <option value="pm10">💨 PM10 — Coarse Particulate Matter (µg/m³)</option>
+                <option value="no">🧪 NO — Nitric Oxide (µg/m³)</option>
+                <option value="co2">🏭 CO₂ — Carbon Dioxide (ppm)</option>
+                <option value="no2">🚗 NO₂ — Nitrogen Dioxide (µg/m³)</option>
+                <option value="o3">☀️ O₃ — Ground-Level Ozone (µg/m³)</option>
+                <option value="so2">⚗️ SO₂ — Sulphur Dioxide (µg/m³)</option>
+                <option value="co">🔥 CO — Carbon Monoxide (µg/m³)</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label for="climate-scenario-select" class="text-xs font-bold text-amber-200 shrink-0">🧭 Emission Pathway:</label>
+              <select
+                id="climate-scenario-select"
+                class="flex-1 bg-slate-900/95 border border-amber-400/35 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white outline-none focus:border-amber-300 cursor-pointer"
+              >
+                <option value="ssp126">SSP1-2.6 · Clean Transition</option>
+                <option value="ssp245" selected>SSP2-4.5 · Moderate Baseline</option>
+                <option value="ssp585">SSP5-8.5 · High Emissions</option>
+              </select>
+            </div>
+          </div>
+
           <div class="flex items-center gap-3 bg-slate-950/60 border border-sky-400/25 rounded-xl px-3.5 py-2.5">
             <span class="text-[11px] font-mono text-slate-400">2026</span>
             <input
@@ -868,16 +916,16 @@
           <div class="prediction-card p-3.5 sm:p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div>
-                <p class="text-xs uppercase tracking-wider text-sky-300 font-bold">Decadal Warming Trajectory &amp; Uncertainty Band</p>
-                <p class="text-[11px] text-slate-300/80">Tap any decade node or drag the slider above to inspect projected warming</p>
+                <p id="climate-chart-title" class="text-xs uppercase tracking-wider text-sky-300 font-bold">Decadal Warming Trajectory &amp; Uncertainty Band</p>
+                <p id="climate-chart-subtitle" class="text-[11px] text-slate-300/80">Tap any year node or switch the dropdown above to inspect historical &amp; projected levels</p>
               </div>
               <div class="flex items-center gap-3 text-[11px] font-semibold">
-                <span class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-0.5 bg-amber-400 inline-block rounded"></span>Projected Mean °C</span>
-                <span class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-2.5 bg-sky-400/25 border border-sky-400/50 inline-block rounded-sm"></span>Envelope</span>
+                <span id="climate-legend-line" class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-0.5 bg-amber-400 inline-block rounded"></span>Projected Mean °C</span>
+                <span id="climate-legend-band" class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-2.5 bg-sky-400/25 border border-sky-400/50 inline-block rounded-sm"></span>Envelope</span>
               </div>
             </div>
-            <div class="w-full h-40 sm:h-44 rounded-xl bg-slate-950/70 border border-sky-400/25 p-2 sm:p-2.5">
-              <svg id="climate-trajectory-svg" viewBox="0 0 660 155" class="w-full h-full overflow-visible"></svg>
+            <div class="w-full h-44 sm:h-48 rounded-xl bg-slate-950/70 border border-sky-400/25 p-2 sm:p-2.5">
+              <svg id="climate-trajectory-svg" viewBox="0 0 660 165" class="w-full h-full overflow-visible"></svg>
             </div>
           </div>
 
@@ -924,6 +972,8 @@
     <button type="button" class="fx-chip active" data-fx="auto">✨ Auto</button>
     <button type="button" class="fx-chip" data-fx="space">🌌 Space</button>
     <button type="button" class="fx-chip" data-fx="sunny">☀️ Sunny</button>
+    <button type="button" class="fx-chip" data-fx="clearnight">🌙 Clear Night</button>
+    <button type="button" class="fx-chip" data-fx="cloudynight">🌕 Cloudy Night</button>
     <button type="button" class="fx-chip" data-fx="partlysunny">⛅ Partly Sunny</button>
     <button type="button" class="fx-chip" data-fx="cloudy">☁️ Cloudy</button>
     <button type="button" class="fx-chip" data-fx="rain">🌧️ Rain</button>
@@ -950,7 +1000,7 @@
         }
       });
 
-      const DEFAULT_BACKEND_URL = (window.location.origin && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(window.location.origin))
+      const DEFAULT_BACKEND_URL = (window.location.origin && /^https?:\/\//i.test(window.location.origin))
         ? window.location.origin
         : 'http://127.0.0.1:8000';
       let backendBaseUrl = DEFAULT_BACKEND_URL;
@@ -1042,10 +1092,10 @@
         if (statusEl) {
           if (connected) {
             statusEl.textContent = `API: ${hostLabel}`;
-            statusEl.className = 'glass-bar px-1.5 py-0.5 text-[9px] sm:text-[9.5px] leading-none font-mono text-emerald-300 max-w-[175px] sm:max-w-[220px] truncate';
+            statusEl.className = 'glass-bar px-2 py-0.5 text-[9px] sm:text-[9.5px] leading-none font-mono text-emerald-300 max-w-[175px] sm:max-w-[220px] truncate rounded-full';
           } else {
             statusEl.textContent = 'API: Offline';
-            statusEl.className = 'glass-bar px-1.5 py-0.5 text-[9px] sm:text-[9.5px] leading-none font-mono text-amber-300 max-w-[175px] sm:max-w-[220px] truncate';
+            statusEl.className = 'glass-bar px-2 py-0.5 text-[9px] sm:text-[9.5px] leading-none font-mono text-slate-300 max-w-[175px] sm:max-w-[220px] truncate rounded-full';
           }
         }
         if (latencyEl) {
@@ -1188,9 +1238,54 @@
       };
 
       const INDIA_CITIES_DIRECTORY = [
+        { name: 'Mandir Marg', state: 'New Delhi, Delhi', lat: 28.6369, lon: 77.2010 },
+        { name: 'Connaught Place', state: 'New Delhi, Delhi', lat: 28.6315, lon: 77.2167 },
+        { name: 'Anand Vihar', state: 'Delhi', lat: 28.6469, lon: 77.3160 },
+        { name: 'R.K. Puram', state: 'New Delhi, Delhi', lat: 28.5633, lon: 77.1869 },
+        { name: 'Dwarka', state: 'New Delhi, Delhi', lat: 28.5921, lon: 77.0460 },
+        { name: 'Rohini', state: 'Delhi', lat: 28.7495, lon: 77.0565 },
+        { name: 'ITO', state: 'New Delhi, Delhi', lat: 28.6289, lon: 77.2405 },
+        { name: 'Lodhi Road', state: 'New Delhi, Delhi', lat: 28.5918, lon: 77.2273 },
+        { name: 'Okhla', state: 'New Delhi, Delhi', lat: 28.5308, lon: 77.2713 },
+        { name: 'Punjabi Bagh', state: 'Delhi', lat: 28.6683, lon: 77.1167 },
+        { name: 'Karol Bagh', state: 'New Delhi, Delhi', lat: 28.6514, lon: 77.1907 },
+        { name: 'Saket', state: 'New Delhi, Delhi', lat: 28.5245, lon: 77.2066 },
+        { name: 'Vasant Kunj', state: 'New Delhi, Delhi', lat: 28.5293, lon: 77.1536 },
+        { name: 'Janakpuri', state: 'New Delhi, Delhi', lat: 28.6219, lon: 77.0878 },
+        { name: 'Shahdara', state: 'Delhi', lat: 28.6731, lon: 77.2891 },
         { name: 'Kolkata', state: 'West Bengal', lat: 22.5726, lon: 88.3639 },
+        { name: 'Fort William', state: 'Kolkata, West Bengal', lat: 22.5542, lon: 88.3359 },
+        { name: 'Ballygunge', state: 'Kolkata, West Bengal', lat: 22.5280, lon: 88.3659 },
+        { name: 'Jadavpur', state: 'Kolkata, West Bengal', lat: 22.4955, lon: 88.3709 },
+        { name: 'Rabindra Bharati', state: 'Kolkata, West Bengal', lat: 22.6278, lon: 88.3804 },
+        { name: 'Victoria Memorial', state: 'Kolkata, West Bengal', lat: 22.5448, lon: 88.3426 },
+        { name: 'Alipore', state: 'Kolkata, West Bengal', lat: 22.5320, lon: 88.3330 },
+        { name: 'New Town', state: 'Kolkata, West Bengal', lat: 22.5754, lon: 88.4798 },
+        { name: 'Rajarhat', state: 'Kolkata, West Bengal', lat: 22.6157, lon: 88.4452 },
+        { name: 'Dum Dum', state: 'Kolkata, West Bengal', lat: 22.6547, lon: 88.4200 },
         { name: 'Salt Lake City', state: 'West Bengal', lat: 22.5867, lon: 88.4172 },
         { name: 'Howrah', state: 'West Bengal', lat: 22.5958, lon: 88.2636 },
+        { name: 'Barasat', state: 'West Bengal', lat: 22.7248, lon: 88.4789 },
+        { name: 'Barrackpore', state: 'West Bengal', lat: 22.7674, lon: 88.3883 },
+        { name: 'Serampore', state: 'West Bengal', lat: 22.7520, lon: 88.3421 },
+        { name: 'Chandannagar', state: 'West Bengal', lat: 22.8671, lon: 88.3674 },
+        { name: 'Kalyani', state: 'West Bengal', lat: 22.9751, lon: 88.4345 },
+        { name: 'Krishnanagar', state: 'West Bengal', lat: 23.4013, lon: 88.5021 },
+        { name: 'Berhampore', state: 'West Bengal', lat: 24.0988, lon: 88.2679 },
+        { name: 'Malda', state: 'West Bengal', lat: 25.0108, lon: 88.1411 },
+        { name: 'Raiganj', state: 'West Bengal', lat: 25.6185, lon: 88.1256 },
+        { name: 'Jalpaiguri', state: 'West Bengal', lat: 26.5435, lon: 88.7196 },
+        { name: 'Cooch Behar', state: 'West Bengal', lat: 26.3452, lon: 89.4482 },
+        { name: 'Alipurduar', state: 'West Bengal', lat: 26.4892, lon: 89.5271 },
+        { name: 'Kalimpong', state: 'West Bengal', lat: 27.0594, lon: 88.4695 },
+        { name: 'Kurseong', state: 'West Bengal', lat: 26.8821, lon: 88.2789 },
+        { name: 'Mirik', state: 'West Bengal', lat: 26.8855, lon: 88.1818 },
+        { name: 'Shantiniketan', state: 'West Bengal', lat: 23.6776, lon: 87.6852 },
+        { name: 'Bolpur', state: 'West Bengal', lat: 23.6687, lon: 87.6828 },
+        { name: 'Bankura', state: 'West Bengal', lat: 23.2313, lon: 87.0784 },
+        { name: 'Purulia', state: 'West Bengal', lat: 23.3322, lon: 86.3616 },
+        { name: 'Midnapore', state: 'West Bengal', lat: 22.4257, lon: 87.3199 },
+        { name: 'Digha', state: 'West Bengal', lat: 21.6266, lon: 87.5074 },
         { name: 'Durgapur', state: 'West Bengal', lat: 23.5204, lon: 87.3119 },
         { name: 'Asansol', state: 'West Bengal', lat: 23.6739, lon: 86.9524 },
         { name: 'Siliguri', state: 'West Bengal', lat: 26.7271, lon: 88.3953 },
@@ -1209,110 +1304,136 @@
         { name: 'Meerut', state: 'Uttar Pradesh', lat: 28.9845, lon: 77.7064 },
         { name: 'Bareilly', state: 'Uttar Pradesh', lat: 28.3670, lon: 79.4304 },
         { name: 'Ayodhya', state: 'Uttar Pradesh', lat: 26.7922, lon: 82.1998 },
+        { name: 'Mathura', state: 'Uttar Pradesh', lat: 27.4924, lon: 77.6737 },
+        { name: 'Vrindavan', state: 'Uttar Pradesh', lat: 27.5650, lon: 77.6593 },
+        { name: 'Jhansi', state: 'Uttar Pradesh', lat: 25.4484, lon: 78.5685 },
+        { name: 'Aligarh', state: 'Uttar Pradesh', lat: 27.8974, lon: 78.0880 },
+        { name: 'Moradabad', state: 'Uttar Pradesh', lat: 28.8386, lon: 78.7733 },
+        { name: 'Saharanpur', state: 'Uttar Pradesh', lat: 29.9680, lon: 77.5552 },
         { name: 'Mumbai', state: 'Maharashtra', lat: 19.0760, lon: 72.8777 },
+        { name: 'Bandra', state: 'Mumbai, Maharashtra', lat: 19.0596, lon: 72.8295 },
+        { name: 'Andheri', state: 'Mumbai, Maharashtra', lat: 19.1136, lon: 72.8697 },
         { name: 'Pune', state: 'Maharashtra', lat: 18.5204, lon: 73.8567 },
         { name: 'Nagpur', state: 'Maharashtra', lat: 21.1458, lon: 79.0882 },
         { name: 'Nashik', state: 'Maharashtra', lat: 19.9975, lon: 73.7898 },
         { name: 'Thane', state: 'Maharashtra', lat: 19.2183, lon: 72.9781 },
         { name: 'Aurangabad', state: 'Maharashtra', lat: 19.8762, lon: 75.3433 },
+        { name: 'Lonavala', state: 'Maharashtra', lat: 18.7557, lon: 73.4091 },
+        { name: 'Mahabaleshwar', state: 'Maharashtra', lat: 17.9307, lon: 73.6477 },
+        { name: 'Shirdi', state: 'Maharashtra', lat: 19.7645, lon: 74.4762 },
+        { name: 'Alibag', state: 'Maharashtra', lat: 18.6584, lon: 72.8773 },
         { name: 'Solapur', state: 'Maharashtra', lat: 17.6599, lon: 75.9064 },
         { name: 'Kolhapur', state: 'Maharashtra', lat: 16.7050, lon: 74.2433 },
         { name: 'Navi Mumbai', state: 'Maharashtra', lat: 19.0330, lon: 73.0297 },
         { name: 'Bengaluru', state: 'Karnataka', lat: 12.9716, lon: 77.5946 },
+        { name: 'Whitefield', state: 'Bengaluru, Karnataka', lat: 12.9698, lon: 77.7500 },
+        { name: 'Koramangala', state: 'Bengaluru, Karnataka', lat: 12.9352, lon: 77.6245 },
         { name: 'Mysuru', state: 'Karnataka', lat: 12.2958, lon: 76.6394 },
         { name: 'Mangaluru', state: 'Karnataka', lat: 12.9141, lon: 74.8560 },
         { name: 'Hubballi', state: 'Karnataka', lat: 15.3647, lon: 75.1240 },
-        { name: 'Belagavi', state: 'Karnataka', lat: 15.8497, lon: 74.4977 },
-        { name: 'Kalaburagi', state: 'Karnataka', lat: 17.3297, lon: 76.8343 },
+        { name: 'Madikeri (Coorg)', state: 'Karnataka', lat: 12.4244, lon: 75.7382 },
+        { name: 'Chikmagalur', state: 'Karnataka', lat: 13.3161, lon: 75.7720 },
+        { name: 'Hampi', state: 'Karnataka', lat: 15.3350, lon: 76.4600 },
+        { name: 'Gokarna', state: 'Karnataka', lat: 14.5479, lon: 74.3188 },
+        { name: 'Udupi', state: 'Karnataka', lat: 13.3409, lon: 74.7421 },
         { name: 'Chennai', state: 'Tamil Nadu', lat: 13.0827, lon: 80.2707 },
+        { name: 'Adyar', state: 'Chennai, Tamil Nadu', lat: 13.0012, lon: 80.2565 },
         { name: 'Coimbatore', state: 'Tamil Nadu', lat: 11.0168, lon: 76.9558 },
         { name: 'Madurai', state: 'Tamil Nadu', lat: 9.9252, lon: 78.1198 },
         { name: 'Tiruchirappalli', state: 'Tamil Nadu', lat: 10.7905, lon: 78.7047 },
         { name: 'Salem', state: 'Tamil Nadu', lat: 11.6643, lon: 78.1460 },
-        { name: 'Tirunelveli', state: 'Tamil Nadu', lat: 8.7139, lon: 77.7567 },
-        { name: 'Vellore', state: 'Tamil Nadu', lat: 12.9165, lon: 79.1325 },
+        { name: 'Ooty', state: 'Tamil Nadu', lat: 11.4102, lon: 76.6950 },
+        { name: 'Kodaikanal', state: 'Tamil Nadu', lat: 10.2381, lon: 77.4892 },
+        { name: 'Mahabalipuram', state: 'Tamil Nadu', lat: 12.6269, lon: 80.1927 },
+        { name: 'Rameswaram', state: 'Tamil Nadu', lat: 9.2876, lon: 79.3129 },
+        { name: 'Kanyakumari', state: 'Tamil Nadu', lat: 8.0883, lon: 77.5385 },
         { name: 'Thiruvananthapuram', state: 'Kerala', lat: 8.5241, lon: 76.9366 },
         { name: 'Kochi', state: 'Kerala', lat: 9.9312, lon: 76.2673 },
         { name: 'Kozhikode', state: 'Kerala', lat: 11.2588, lon: 75.7804 },
         { name: 'Thrissur', state: 'Kerala', lat: 10.5276, lon: 76.2144 },
-        { name: 'Kannur', state: 'Kerala', lat: 11.8745, lon: 75.3704 },
-        { name: 'Kollam', state: 'Kerala', lat: 8.8932, lon: 76.6141 },
+        { name: 'Munnar', state: 'Kerala', lat: 10.0889, lon: 77.0595 },
+        { name: 'Alappuzha (Alleppey)', state: 'Kerala', lat: 9.4981, lon: 76.3388 },
+        { name: 'Wayanad', state: 'Kerala', lat: 11.6854, lon: 76.1320 },
+        { name: 'Varkala', state: 'Kerala', lat: 8.7379, lon: 76.7163 },
         { name: 'Hyderabad', state: 'Telangana', lat: 17.3850, lon: 78.4867 },
+        { name: 'Gachibowli', state: 'Hyderabad, Telangana', lat: 17.4401, lon: 78.3489 },
+        { name: 'Secunderabad', state: 'Telangana', lat: 17.4399, lon: 78.4983 },
         { name: 'Warangal', state: 'Telangana', lat: 17.9689, lon: 79.5941 },
-        { name: 'Nizamabad', state: 'Telangana', lat: 18.6725, lon: 78.0941 },
         { name: 'Amaravati', state: 'Andhra Pradesh', lat: 16.5062, lon: 80.6480 },
         { name: 'Visakhapatnam', state: 'Andhra Pradesh', lat: 17.6868, lon: 83.2185 },
         { name: 'Vijayawada', state: 'Andhra Pradesh', lat: 16.5062, lon: 80.6480 },
-        { name: 'Guntur', state: 'Andhra Pradesh', lat: 16.3067, lon: 80.4365 },
         { name: 'Tirupati', state: 'Andhra Pradesh', lat: 13.6288, lon: 79.4192 },
+        { name: 'Araku Valley', state: 'Andhra Pradesh', lat: 18.3273, lon: 82.8775 },
         { name: 'Ahmedabad', state: 'Gujarat', lat: 23.0225, lon: 72.5714 },
         { name: 'Surat', state: 'Gujarat', lat: 21.1702, lon: 72.8311 },
         { name: 'Vadodara', state: 'Gujarat', lat: 22.3072, lon: 73.1812 },
         { name: 'Rajkot', state: 'Gujarat', lat: 22.3039, lon: 70.8022 },
-        { name: 'Bhavnagar', state: 'Gujarat', lat: 21.7645, lon: 72.1519 },
-        { name: 'Gandhinagar', state: 'Gujarat', lat: 23.2156, lon: 72.6369 },
+        { name: 'Bhuj (Kutch)', state: 'Gujarat', lat: 23.2420, lon: 69.6669 },
+        { name: 'Somnath', state: 'Gujarat', lat: 20.8880, lon: 70.4012 },
         { name: 'Jaipur', state: 'Rajasthan', lat: 26.9124, lon: 75.7873 },
         { name: 'Jodhpur', state: 'Rajasthan', lat: 26.2389, lon: 73.0243 },
         { name: 'Udaipur', state: 'Rajasthan', lat: 24.5854, lon: 73.7125 },
-        { name: 'Kota', state: 'Rajasthan', lat: 25.2138, lon: 75.8648 },
-        { name: 'Ajmer', state: 'Rajasthan', lat: 26.4499, lon: 74.6399 },
-        { name: 'Bikaner', state: 'Rajasthan', lat: 28.0229, lon: 73.3119 },
+        { name: 'Pushkar', state: 'Rajasthan', lat: 26.4899, lon: 74.5511 },
+        { name: 'Mount Abu', state: 'Rajasthan', lat: 24.5926, lon: 72.7156 },
+        { name: 'Jaisalmer', state: 'Rajasthan', lat: 26.9157, lon: 70.9083 },
         { name: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2599, lon: 77.4126 },
         { name: 'Indore', state: 'Madhya Pradesh', lat: 22.7196, lon: 75.8577 },
         { name: 'Jabalpur', state: 'Madhya Pradesh', lat: 23.1815, lon: 79.9864 },
         { name: 'Gwalior', state: 'Madhya Pradesh', lat: 26.2183, lon: 78.1828 },
         { name: 'Ujjain', state: 'Madhya Pradesh', lat: 23.1765, lon: 75.7885 },
+        { name: 'Pachmarhi', state: 'Madhya Pradesh', lat: 22.4674, lon: 78.4346 },
+        { name: 'Khajuraho', state: 'Madhya Pradesh', lat: 24.8318, lon: 79.9199 },
         { name: 'Patna', state: 'Bihar', lat: 25.5941, lon: 85.1376 },
         { name: 'Gaya', state: 'Bihar', lat: 24.7914, lon: 85.0002 },
-        { name: 'Muzaffarpur', state: 'Bihar', lat: 26.1209, lon: 85.3647 },
-        { name: 'Bhagalpur', state: 'Bihar', lat: 25.2425, lon: 86.9842 },
+        { name: 'Bodh Gaya', state: 'Bihar', lat: 24.6961, lon: 84.9870 },
+        { name: 'Nalanda', state: 'Bihar', lat: 25.1357, lon: 85.4430 },
+        { name: 'Rajgir', state: 'Bihar', lat: 25.0182, lon: 85.4167 },
         { name: 'Ranchi', state: 'Jharkhand', lat: 23.3441, lon: 85.3096 },
         { name: 'Jamshedpur', state: 'Jharkhand', lat: 22.8046, lon: 86.2029 },
-        { name: 'Dhanbad', state: 'Jharkhand', lat: 23.7957, lon: 86.4304 },
+        { name: 'Deoghar', state: 'Jharkhand', lat: 24.4852, lon: 86.6948 },
+        { name: 'Bokaro', state: 'Jharkhand', lat: 23.6693, lon: 86.1511 },
         { name: 'Bhubaneswar', state: 'Odisha', lat: 20.2961, lon: 85.8245 },
         { name: 'Cuttack', state: 'Odisha', lat: 20.4625, lon: 85.8830 },
-        { name: 'Rourkela', state: 'Odisha', lat: 22.2604, lon: 84.8536 },
         { name: 'Puri', state: 'Odisha', lat: 19.8135, lon: 85.8312 },
+        { name: 'Konark', state: 'Odisha', lat: 19.8876, lon: 86.0945 },
         { name: 'Raipur', state: 'Chhattisgarh', lat: 21.2514, lon: 81.6296 },
-        { name: 'Bhilai', state: 'Chhattisgarh', lat: 21.2094, lon: 81.4285 },
-        { name: 'Bilaspur', state: 'Chhattisgarh', lat: 22.0797, lon: 82.1391 },
+        { name: 'Jagdalpur', state: 'Chhattisgarh', lat: 19.0748, lon: 82.0087 },
         { name: 'Gurugram', state: 'Haryana', lat: 28.4595, lon: 77.0266 },
         { name: 'Faridabad', state: 'Haryana', lat: 28.4089, lon: 77.3178 },
-        { name: 'Panipat', state: 'Haryana', lat: 29.3909, lon: 76.9635 },
-        { name: 'Ambala', state: 'Haryana', lat: 30.3782, lon: 76.7767 },
         { name: 'Chandigarh', state: 'Chandigarh', lat: 30.7333, lon: 76.7794 },
         { name: 'Ludhiana', state: 'Punjab', lat: 30.9010, lon: 75.8573 },
         { name: 'Amritsar', state: 'Punjab', lat: 31.6340, lon: 74.8723 },
-        { name: 'Jalandhar', state: 'Punjab', lat: 31.3260, lon: 75.5762 },
-        { name: 'Patiala', state: 'Punjab', lat: 30.3398, lon: 76.3869 },
         { name: 'Shimla', state: 'Himachal Pradesh', lat: 31.1048, lon: 77.1734 },
         { name: 'Manali', state: 'Himachal Pradesh', lat: 32.2396, lon: 77.1887 },
         { name: 'Dharamshala', state: 'Himachal Pradesh', lat: 32.2190, lon: 76.3234 },
+        { name: 'Kasol', state: 'Himachal Pradesh', lat: 32.0100, lon: 77.3150 },
+        { name: 'Dalhousie', state: 'Himachal Pradesh', lat: 32.5387, lon: 75.9710 },
+        { name: 'Kaza (Spiti Valley)', state: 'Himachal Pradesh', lat: 32.2461, lon: 78.0349 },
         { name: 'Dehradun', state: 'Uttarakhand', lat: 30.3165, lon: 78.0322 },
         { name: 'Haridwar', state: 'Uttarakhand', lat: 29.9457, lon: 78.1642 },
         { name: 'Rishikesh', state: 'Uttarakhand', lat: 30.0869, lon: 78.2676 },
         { name: 'Nainital', state: 'Uttarakhand', lat: 29.3919, lon: 79.4542 },
+        { name: 'Almora', state: 'Uttarakhand', lat: 29.5892, lon: 79.6467 },
         { name: 'Srinagar', state: 'Jammu and Kashmir', lat: 34.0837, lon: 74.7973 },
-        { name: 'Jammu', state: 'Jammu and Kashmir', lat: 32.7266, lon: 74.8570 },
         { name: 'Gulmarg', state: 'Jammu and Kashmir', lat: 34.0484, lon: 74.3805 },
+        { name: 'Pahalgam', state: 'Jammu and Kashmir', lat: 34.0161, lon: 75.3150 },
+        { name: 'Sonamarg', state: 'Jammu and Kashmir', lat: 34.2996, lon: 75.2932 },
         { name: 'Leh', state: 'Ladakh', lat: 34.1526, lon: 77.5771 },
+        { name: 'Kargil', state: 'Ladakh', lat: 34.5539, lon: 76.1349 },
         { name: 'Guwahati', state: 'Assam', lat: 26.1445, lon: 91.7362 },
-        { name: 'Dibrugarh', state: 'Assam', lat: 27.4728, lon: 94.9120 },
-        { name: 'Silchar', state: 'Assam', lat: 24.8333, lon: 92.7789 },
-        { name: 'Imphal', state: 'Manipur', lat: 24.8170, lon: 93.9368 },
+        { name: 'Kaziranga', state: 'Assam', lat: 26.5775, lon: 93.1711 },
+        { name: 'Majuli', state: 'Assam', lat: 26.9504, lon: 94.1704 },
         { name: 'Shillong', state: 'Meghalaya', lat: 25.5788, lon: 91.8933 },
-        { name: 'Aizawl', state: 'Mizoram', lat: 23.7271, lon: 92.7176 },
-        { name: 'Kohima', state: 'Nagaland', lat: 25.6751, lon: 94.1086 },
-        { name: 'Dimapur', state: 'Nagaland', lat: 25.9091, lon: 93.7266 },
-        { name: 'Itanagar', state: 'Arunachal Pradesh', lat: 27.0844, lon: 93.6053 },
+        { name: 'Cherrapunji (Sohra)', state: 'Meghalaya', lat: 25.2702, lon: 91.7323 },
+        { name: 'Tawang', state: 'Arunachal Pradesh', lat: 27.5861, lon: 91.8594 },
+        { name: 'Ziro', state: 'Arunachal Pradesh', lat: 27.5449, lon: 93.8197 },
         { name: 'Gangtok', state: 'Sikkim', lat: 27.3389, lon: 88.6065 },
-        { name: 'Agartala', state: 'Tripura', lat: 23.8315, lon: 91.2868 },
+        { name: 'Pelling', state: 'Sikkim', lat: 27.3197, lon: 88.2400 },
+        { name: 'Lachung', state: 'Sikkim', lat: 27.6891, lon: 88.7430 },
         { name: 'Panaji', state: 'Goa', lat: 15.4909, lon: 73.8278 },
         { name: 'Margao', state: 'Goa', lat: 15.2832, lon: 73.9862 },
         { name: 'Puducherry', state: 'Puducherry', lat: 11.9416, lon: 79.8083 },
-        { name: 'Port Blair', state: 'Andaman and Nicobar Islands', lat: 11.6234, lon: 92.7265 },
-        { name: 'Daman', state: 'Dadra and Nagar Haveli and Daman and Diu', lat: 20.3974, lon: 72.8328 },
-        { name: 'Kavaratti', state: 'Lakshadweep', lat: 10.5667, lon: 72.6417 }
+        { name: 'Port Blair', state: 'Andaman and Nicobar Islands', lat: 11.6234, lon: 92.7265 }
       ];
 
       let scene, camera, renderer;
@@ -1330,6 +1451,9 @@
 
       let currentPage = 'overview';
       let satMapType = 'k';
+      let activeHazardTab = 'flood';
+      let customHazardPlaces = { flood: null, seismic: null, wildfire: null };
+      let selectedWrfSlotIdx = 0;
       let fxMode = 'auto';
       let liveWeatherFx = 'sunny';
       let liveAqiFx = 'cloudy';
@@ -1343,7 +1467,21 @@
       let latestTelemetry = null;
       let selectedCalIso = null;
       let selectedClimateYear = 2050;
+      let selectedClimateMetric = 'temperature';
+      let selectedClimateScenario = 'ssp245';
+      let cachedPollutantProjection = null;
       let climateRequestSeq = 0;
+
+      const POLLUTANT_META = {
+        pm2_5: { label: 'PM2.5', fullName: 'Fine Particulate Matter (PM2.5)', unit: 'µg/m³', color: '#fb923c', safeLimit: 15 },
+        pm10:  { label: 'PM10',  fullName: 'Coarse Particulate Matter (PM10)', unit: 'µg/m³', color: '#facc15', safeLimit: 45 },
+        no:    { label: 'NO',    fullName: 'Nitric Oxide (NO)',                unit: 'µg/m³', color: '#34d399', safeLimit: 25 },
+        co2:   { label: 'CO₂',   fullName: 'Atmospheric Carbon Dioxide (CO₂)', unit: 'ppm',   color: '#f87171', safeLimit: 420 },
+        no2:   { label: 'NO₂',   fullName: 'Nitrogen Dioxide (NO₂)',           unit: 'µg/m³', color: '#c084fc', safeLimit: 25 },
+        o3:    { label: 'O₃',    fullName: 'Ground-Level Ozone (O₃)',          unit: 'µg/m³', color: '#38bdf8', safeLimit: 100 },
+        so2:   { label: 'SO₂',   fullName: 'Sulphur Dioxide (SO₂)',            unit: 'µg/m³', color: '#2dd4bf', safeLimit: 40 },
+        co:    { label: 'CO',    fullName: 'Carbon Monoxide (CO)',             unit: 'µg/m³', color: '#f472b6', safeLimit: 4000 }
+      };
 
       const flight = {
         active: false,
@@ -2035,6 +2173,674 @@
       const fgCtx = fgCanvas.getContext('2d');
 
       let rainDrops = [], snowFlakes = [], motes = [], cloudPuffs = [], smokePlumes = [], nightStars = [];
+      let realCumulusSprites = null;
+      let sunnyHorizonCanvas = null;
+      let sunnyHorizonKey = '';
+      let clearNightBaseCanvas = null;
+      let clearNightBaseKey = '';
+      let clearNightTwinkleStars = [];
+      let stormSkyBaseCanvas = null;
+      let stormSkyBaseKey = '';
+      let cloudyNightMoonCanvas = null;
+      let cloudyNightMoonKey = '';
+      let cloudyNightBackdropCanvas = null;
+      let cloudyNightBackdropKey = '';
+
+      /**
+       * Renders a high-resolution dark storm-cloud sky matching the slate-blue
+       * upper-left cloud break and heavy charcoal-slate storm billows.
+       */
+      function getStormSkyBase(w, h) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const key = `${Math.round(w * dpr)}x${Math.round(h * dpr)}`;
+        if (stormSkyBaseCanvas && stormSkyBaseKey === key) {
+          return stormSkyBaseCanvas;
+        }
+
+        const cw = Math.max(1280, Math.min(2560, Math.round(w * dpr)));
+        const ch = Math.max(720, Math.min(1440, Math.round(h * dpr)));
+        const off = document.createElement('canvas');
+        off.width = cw;
+        off.height = ch;
+        const ctx = off.getContext('2d');
+        const img = ctx.createImageData(cw, ch);
+        const d = img.data;
+
+        for (let y = 0; y < ch; y++) {
+          const v = y / Math.max(1, ch - 1);
+          for (let x = 0; x < cw; x++) {
+            const u = x / Math.max(1, cw - 1);
+
+            const wx1 = (fbm(u * 3.1 + 1.4, v * 2.8 + 4.2, 4) - 0.5) * 0.16;
+            const wy1 = (fbm(u * 2.9 - 2.3, v * 3.2 + 1.1, 4) - 0.5) * 0.14;
+            const nMacro = fbm((u + wx1) * 4.6 + 3.7, (v + wy1) * 4.2 + 6.1, 5);
+            const nMid = fbm((u + wx1 * 0.7) * 10.8 - 5.1, (v + wy1 * 0.7) * 9.8 + 2.6, 5);
+            const nFine = fbm((u * 24.0 + nMid * 1.4) + 8.3, (v * 22.0 - nMacro * 1.2) - 4.7, 4);
+
+            const billow = nMacro * 0.52 + nMid * 0.32 + nFine * 0.16;
+            const breakDist = Math.hypot((u - 0.18) * 1.15, (v - 0.34) * 1.45);
+            const upperLeftBreak = Math.exp(-Math.pow(breakDist / 0.36, 2));
+            const lowerMistStrip = Math.exp(-Math.pow((v - 0.96) / 0.06, 2)) * (0.28 + nMid * 0.52);
+
+            const skyLight = Math.max(
+              0,
+              Math.min(
+                1,
+                upperLeftBreak * (0.48 + nMid * 0.52) +
+                (1.0 - billow) * 0.24 +
+                lowerMistStrip * 0.35 -
+                v * 0.16
+              )
+            );
+
+            const darkDepth = Math.max(0, Math.min(1, billow * 0.78 + Math.max(0, u - 0.35) * 0.34 + v * 0.14));
+
+            const r = 20 + skyLight * 98 - darkDepth * 8 + (nFine - 0.5) * 7;
+            const g = 25 + skyLight * 114 - darkDepth * 10 + (nFine - 0.5) * 7;
+            const b = 34 + skyLight * 138 - darkDepth * 12 + (nFine - 0.5) * 8;
+
+            const idx = (y * cw + x) * 4;
+            d[idx]     = Math.max(8, Math.min(255, Math.round(r)));
+            d[idx + 1] = Math.max(10, Math.min(255, Math.round(g)));
+            d[idx + 2] = Math.max(14, Math.min(255, Math.round(b)));
+            d[idx + 3] = 255;
+          }
+        }
+
+        ctx.putImageData(img, 0, 0);
+        stormSkyBaseCanvas = off;
+        stormSkyBaseKey = key;
+        return off;
+      }
+
+      function drawStormSkyCanvas(w, h, t, isThunder) {
+        const base = getStormSkyBase(w, h);
+        const driftX = Math.sin(t * 0.09) * (isThunder ? 14 : 9);
+        const driftY = Math.cos(t * 0.065) * 4;
+        const padX = Math.round(w * 0.03);
+        const padY = Math.round(h * 0.03);
+
+        bgCtx.save();
+        bgCtx.imageSmoothingEnabled = true;
+        bgCtx.imageSmoothingQuality = 'high';
+        bgCtx.fillStyle = '#090d18';
+        bgCtx.fillRect(0, 0, w, h);
+        bgCtx.drawImage(base, driftX - padX, driftY - padY, w + padX * 2, h + padY * 2);
+        if (isThunder) {
+          bgCtx.fillStyle = 'rgba(11, 16, 30, 0.24)';
+          bgCtx.fillRect(0, 0, w, h);
+        }
+        bgCtx.restore();
+      }
+
+      /**
+       * Pre-renders a cratered full moon sprite with soft lunar glow for cloudy night scenes.
+       */
+      function getRealCumulusSprites() {
+        if (realCumulusSprites) return realCumulusSprites;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const resScale = dpr > 1.25 ? 1.85 : 1.55;
+
+        const configs = [
+          {
+            w: Math.round(640 * resScale), h: Math.round(310 * resScale), seed: 4.7,
+            lobes: [
+              { x: 0.12, y: 0.67, rx: 0.11, ry: 0.12 },
+              { x: 0.21, y: 0.60, rx: 0.13, ry: 0.16 },
+              { x: 0.31, y: 0.51, rx: 0.16, ry: 0.21 },
+              { x: 0.42, y: 0.43, rx: 0.18, ry: 0.25 },
+              { x: 0.53, y: 0.40, rx: 0.19, ry: 0.27 },
+              { x: 0.64, y: 0.47, rx: 0.17, ry: 0.22 },
+              { x: 0.75, y: 0.56, rx: 0.15, ry: 0.17 },
+              { x: 0.87, y: 0.65, rx: 0.12, ry: 0.13 },
+              { x: 0.50, y: 0.68, rx: 0.38, ry: 0.11 }
+            ]
+          },
+          {
+            w: Math.round(580 * resScale), h: Math.round(295 * resScale), seed: 13.9,
+            lobes: [
+              { x: 0.15, y: 0.66, rx: 0.13, ry: 0.12 },
+              { x: 0.27, y: 0.52, rx: 0.17, ry: 0.21 },
+              { x: 0.40, y: 0.45, rx: 0.18, ry: 0.24 },
+              { x: 0.52, y: 0.53, rx: 0.17, ry: 0.19 },
+              { x: 0.66, y: 0.42, rx: 0.19, ry: 0.25 },
+              { x: 0.80, y: 0.58, rx: 0.15, ry: 0.16 },
+              { x: 0.49, y: 0.68, rx: 0.35, ry: 0.11 }
+            ]
+          },
+          {
+            w: Math.round(520 * resScale), h: Math.round(250 * resScale), seed: 27.3,
+            lobes: [
+              { x: 0.19, y: 0.63, rx: 0.15, ry: 0.13 },
+              { x: 0.35, y: 0.49, rx: 0.19, ry: 0.20 },
+              { x: 0.51, y: 0.45, rx: 0.20, ry: 0.22 },
+              { x: 0.66, y: 0.54, rx: 0.17, ry: 0.17 },
+              { x: 0.79, y: 0.64, rx: 0.13, ry: 0.12 },
+              { x: 0.50, y: 0.66, rx: 0.32, ry: 0.11 }
+            ]
+          }
+        ];
+
+        const sunDx = -0.62;
+        const sunDy = -0.78;
+
+        realCumulusSprites = configs.map((cfg) => {
+          const { w: cw, h: ch, seed, lobes } = cfg;
+          const off = document.createElement('canvas');
+          off.width = cw;
+          off.height = ch;
+          const oCtx = off.getContext('2d');
+          const img = oCtx.createImageData(cw, ch);
+          const data = img.data;
+
+          const sampleDensity = (u, v) => {
+            let env = 0;
+            for (let i = 0; i < lobes.length; i++) {
+              const lb = lobes[i];
+              const dx = (u - lb.x) / lb.rx;
+              const dy = (v - lb.y) / lb.ry;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < 1.55) {
+                const f = Math.max(0, 1 - d2 * 0.64);
+                env = Math.max(env, f * f);
+              }
+            }
+            if (env <= 0.006) return 0;
+
+            const warpX = (fbm(u * 5.6 + seed, v * 5.6 - seed, 4) - 0.5) * 0.11;
+            const warpY = (fbm(u * 5.6 - seed, v * 5.6 + seed, 4) - 0.5) * 0.085;
+            const nMacro = fbm((u + warpX) * 8.4 + seed, (v + warpY) * 7.4 + seed * 0.6, 5);
+            const nMid = fbm((u + warpX * 0.85) * 18.0 - seed * 0.4, (v + warpY * 0.85) * 16.0 + seed * 0.9, 5);
+            const nMicro = fbm((u + warpX * 1.1) * 38.0 - seed * 0.5, (v + warpY * 1.1) * 32.0 + seed * 1.2, 4);
+            const nWispy = fbm((u * 62.0 + nMid * 1.6) + seed * 1.7, (v * 52.0 - nMacro * 1.3) + seed * 0.3, 3);
+            const billow = nMacro * 0.48 + nMid * 0.27 + nMicro * 0.16 + nWispy * 0.09;
+
+            const horizFeather = Math.min(1, u * 13) * Math.min(1, (1 - u) * 13);
+            const topFeather = Math.min(1, Math.max(0, (v - 0.05) / 0.15));
+            const baseClip = v > 0.68 ? Math.max(0, 1 - (v - 0.68) / 0.12) : 1.0;
+            const rawDens = (env * 1.16 + (billow - 0.495) * 0.88 - 0.24) * baseClip;
+            return rawDens * (0.28 + 0.72 * horizFeather * topFeather);
+          };
+
+          for (let y = 0; y < ch; y++) {
+            const v = y / ch;
+            for (let x = 0; x < cw; x++) {
+              const u = x / cw;
+              const dens = sampleDensity(u, v);
+              if (dens <= 0.006) continue;
+
+              const featherAlpha = Math.min(1, dens / 0.11);
+              const alpha = Math.max(0, Math.min(1, featherAlpha * featherAlpha * Math.min(1, dens * 2.25)));
+              const dNear = sampleDensity(u + sunDx * 0.015, v + sunDy * 0.022);
+              const dFar  = sampleDensity(u + sunDx * 0.040, v + sunDy * 0.058);
+              const occlusion = Math.max(0, (dNear - dens) * 2.6 + (dFar - dens) * 1.9);
+              const baseDarken = Math.max(0, Math.min(1, (v - 0.45) / 0.34));
+              const innerShadow = Math.max(0, Math.min(1, occlusion * 0.74 + baseDarken * 0.45));
+
+              const edgeFactor = Math.max(0, 1 - Math.abs(dens - 0.13) * 4.2);
+              const sunFacing = Math.max(0, (dens - dNear) * 3.1);
+              const silverGlow = edgeFactor * sunFacing * 28;
+              const microGrain = (hash2D(x * 1.37 + seed, y * 1.73 - seed) - 0.5) * 4.5;
+
+              const litR = 252, litG = 251, litB = 248;
+              const midR = 214, midG = 223, midB = 236;
+              const shdR = 112, shdG = 127, shdB = 152;
+
+              let r, g, b;
+              if (innerShadow < 0.45) {
+                const t = innerShadow / 0.45;
+                r = litR + (midR - litR) * t + silverGlow + microGrain;
+                g = litG + (midG - litG) * t + silverGlow + microGrain;
+                b = litB + (midB - litB) * t + silverGlow + microGrain;
+              } else {
+                const t = Math.min(1, (innerShadow - 0.45) / 0.55);
+                r = midR + (shdR - midR) * t + microGrain;
+                g = midG + (shdG - midG) * t + microGrain;
+                b = midB + (shdB - midB) * t + microGrain;
+              }
+
+              const idx = (y * cw + x) * 4;
+              data[idx]     = Math.max(0, Math.min(255, Math.round(r)));
+              data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+              data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+              data[idx + 3] = Math.round(alpha * 246);
+            }
+          }
+
+          oCtx.putImageData(img, 0, 0);
+          return off;
+        });
+
+        return realCumulusSprites;
+      }
+
+      function drawSunnyHorizonRidge(ctx, w, h) {
+        const ridgeH = Math.max(24, Math.round(h * 0.055));
+        const key = `${w}x${ridgeH}`;
+        if (!sunnyHorizonCanvas || sunnyHorizonKey !== key) {
+          const off = document.createElement('canvas');
+          off.width = w;
+          off.height = ridgeH;
+          const oCtx = off.getContext('2d');
+          const img = oCtx.createImageData(w, ridgeH);
+          const d = img.data;
+
+          for (let x = 0; x < w; x++) {
+            const u = x / Math.max(1, w);
+            const crest =
+              0.24 +
+              Math.sin(u * Math.PI * 3.1 + 0.4) * 0.08 +
+              (fbm(u * 9.0 + 1.7, 2.3, 3) - 0.5) * 0.14;
+
+            for (let y = 0; y < ridgeH; y++) {
+              const v = y / Math.max(1, ridgeH);
+              const idx = (y * w + x) * 4;
+              if (v < crest) {
+                d[idx + 3] = 0;
+                continue;
+              }
+              const grain = fbm(u * 38.0 + 2.1, v * 16.0 + 5.4, 3);
+              const snowPatch = grain > 0.56 ? Math.min(1, (grain - 0.56) * 4.5) : 0;
+              const depth = (v - crest) / Math.max(0.05, 1 - crest);
+              const baseR = 108 - depth * 38 + grain * 26;
+              const baseG = 102 - depth * 36 + grain * 24;
+              const baseB = 96 - depth * 34 + grain * 24;
+
+              d[idx]     = Math.round(baseR * (1 - snowPatch) + 226 * snowPatch);
+              d[idx + 1] = Math.round(baseG * (1 - snowPatch) + 232 * snowPatch);
+              d[idx + 2] = Math.round(baseB * (1 - snowPatch) + 240 * snowPatch);
+              d[idx + 3] = 240;
+            }
+          }
+          oCtx.putImageData(img, 0, 0);
+          sunnyHorizonCanvas = off;
+          sunnyHorizonKey = key;
+        }
+        ctx.drawImage(sunnyHorizonCanvas, 0, h - ridgeH);
+      }
+
+      /**
+       * Renders a dense deep-blue starfield sky with subtle Milky Way band, wispy horizon
+       * clouds, and silhouetted pine trees & rolling hills along the bottom edge.
+       */
+      function getClearNightBase(w, h) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const key = `${Math.round(w * dpr)}x${Math.round(h * dpr)}`;
+        if (clearNightBaseCanvas && clearNightBaseKey === key) {
+          return clearNightBaseCanvas;
+        }
+
+        const cw = Math.max(1280, Math.min(2560, Math.round(w * dpr)));
+        const ch = Math.max(720, Math.min(1440, Math.round(h * dpr)));
+        const off = document.createElement('canvas');
+        off.width = cw;
+        off.height = ch;
+        const ctx = off.getContext('2d');
+        const img = ctx.createImageData(cw, ch);
+        const d = img.data;
+
+        for (let y = 0; y < ch; y++) {
+          const v = y / Math.max(1, ch - 1);
+          for (let x = 0; x < cw; x++) {
+            const u = x / Math.max(1, cw - 1);
+
+            // Zoomed-out wide-field coordinate mapping so the full Milky Way span & outer starfield sit in frame
+            const wideU = (u - 0.5) * 1.38 + 0.5;
+            const wideV = (v - 0.5) * 1.38 + 0.5;
+
+            const diagCoord = (wideU - 0.14) * 0.68 - (wideV - 0.12) * 0.84;
+            const perpDist = Math.abs(diagCoord);
+            const bandEnvelope = Math.exp(-Math.pow(perpDist / 0.25, 2));
+            const coreEnvelope = Math.exp(-Math.pow(perpDist / 0.11, 2));
+
+            const nWarp = fbm(wideU * 4.2 + 2.4, wideV * 4.0 + 1.8, 5);
+            const nCloud = fbm(wideU * 9.5 - 3.6, wideV * 9.0 + 4.7, 5);
+            const nDust = fbm(wideU * 18.0 + 7.1, wideV * 17.0 - 2.3, 4);
+            const nGrain = fbm(wideU * 38.0 - 5.2, wideV * 36.0 + 9.4, 3);
+
+            // Dark interstellar dust lane (Great Rift) carving through the bright galactic core
+            const riftCenter = (nWarp - 0.5) * 0.08;
+            const riftMask = Math.exp(-Math.pow((diagCoord - riftCenter) / 0.042, 2)) * (0.45 + nDust * 0.75);
+
+            const outerNebula = bandEnvelope * (0.34 + nWarp * 0.58 + nCloud * 0.36);
+            const brightCore = coreEnvelope * (0.42 + nCloud * 0.68 + nGrain * 0.22);
+            const dustAbsorption = Math.min(0.85, riftMask * 0.72 + Math.max(0, 0.52 - nDust) * 0.55 * bandEnvelope);
+
+            const mwIntensity = Math.max(0, (outerNebula + brightCore) * (1.0 - dustAbsorption));
+            const warmCore = Math.max(0, brightCore * (1.0 - dustAbsorption * 0.85) * (0.45 + nGrain * 0.55));
+            const coolHalo = Math.max(0, outerNebula * (1.0 - dustAbsorption * 0.6));
+            const vignette = Math.max(0.55, 1.0 - Math.pow(Math.hypot(u - 0.5, v - 0.5) * 0.92, 2) * 0.35);
+
+            let r = (10 + coolHalo * 78 + warmCore * 112 + (nGrain - 0.5) * 6) * vignette;
+            let g = (11 + coolHalo * 74 + warmCore * 82  + (nGrain - 0.5) * 6) * vignette;
+            let b = (16 + coolHalo * 96 + warmCore * 66  + (nGrain - 0.5) * 7) * vignette;
+
+            const idx = (y * cw + x) * 4;
+            d[idx]     = Math.max(0, Math.min(255, Math.round(r)));
+            d[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+            d[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+            d[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+
+        // Dense, realistic multi-color starfield across both galactic plane and deep sky
+        const starTotal = 4600;
+        clearNightTwinkleStars = [];
+        for (let i = 0; i < starTotal; i++) {
+          const sx = hash2D(i * 1.97 + 4.1, i * 0.83 + 7.2) * cw;
+          const sy = hash2D(i * 2.41 + 6.3, i * 1.31 + 2.9) * ch;
+          const u = sx / Math.max(1, cw);
+          const v = sy / Math.max(1, ch);
+          const wideU = (u - 0.5) * 1.38 + 0.5;
+          const wideV = (v - 0.5) * 1.38 + 0.5;
+
+          const diagCoord = Math.abs((wideU - 0.14) * 0.68 - (wideV - 0.12) * 0.84);
+          const inBand = diagCoord < 0.27;
+          const mag = hash2D(i * 3.17 + 11.4, i * 4.19 + 5.7);
+
+          if (!inBand && mag < 0.20) continue;
+
+          const sizeBoost = mag > 0.992 ? 1.85 : (mag > 0.93 ? 1.15 : (mag > 0.62 ? 0.72 : 0.42));
+          const rad = sizeBoost * Math.max(0.85, dpr * 0.75);
+          const alpha = mag > 0.992 ? 1.0 : (0.34 + mag * 0.62);
+          const tempRoll = hash2D(i * 5.13, i * 2.71);
+
+          let rgbaStr;
+          if (tempRoll > 0.84) {
+            rgbaStr = `rgba(186, 230, 253, ${alpha.toFixed(2)})`;
+          } else if (inBand && tempRoll > 0.36) {
+            rgbaStr = `rgba(254, 243, 199, ${alpha.toFixed(2)})`;
+          } else {
+            rgbaStr = `rgba(248, 250, 252, ${alpha.toFixed(2)})`;
+          }
+
+          if (mag > 0.965) {
+            const haloR = rad * 3.6;
+            const haloGrad = ctx.createRadialGradient(sx, sy, 0.1, sx, sy, haloR);
+            haloGrad.addColorStop(0.0, inBand ? 'rgba(254, 243, 199, 0.38)' : 'rgba(186, 230, 253, 0.34)');
+            haloGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+            ctx.fillStyle = haloGrad;
+            ctx.beginPath();
+            ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = rgbaStr;
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (mag > 0.95 && clearNightTwinkleStars.length < 64) {
+            clearNightTwinkleStars.push({
+              x: sx / cw,
+              y: sy / ch,
+              r: Math.max(0.85, rad / Math.max(0.85, dpr * 0.75)),
+              phase: hash2D(i * 7.19, i * 3.13) * Math.PI * 2
+            });
+          }
+        }
+
+        clearNightBaseCanvas = off;
+        clearNightBaseKey = key;
+        return off;
+      }
+
+      /**
+       * Renders a cratered full moon sprite with soft lunar glow for cloudy night scenes.
+       */
+      function getCloudyNightMoon(radiusPx) {
+        const r = Math.max(28, Math.round(radiusPx));
+        const size = r * 4;
+        const key = `${r}`;
+        if (cloudyNightMoonCanvas && cloudyNightMoonKey === key) {
+          return cloudyNightMoonCanvas;
+        }
+
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const ctx = off.getContext('2d');
+        const cx = size * 0.5;
+        const cy = size * 0.5;
+
+        const halo = ctx.createRadialGradient(cx, cy, r * 0.75, cx, cy, size * 0.5);
+        halo.addColorStop(0.0, 'rgba(191, 219, 254, 0.52)');
+        halo.addColorStop(0.38, 'rgba(96, 165, 250, 0.20)');
+        halo.addColorStop(1.0, 'rgba(30, 64, 175, 0.0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, size * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const img = ctx.createImageData(size, size);
+        const d = img.data;
+        const craters = [
+          { u: -0.26, v: -0.22, rad: 0.25, depth: 0.30, rim: 0.14 },
+          { u: 0.19, v: -0.29, rad: 0.20, depth: 0.25, rim: 0.12 },
+          { u: 0.30, v: 0.11, rad: 0.23, depth: 0.27, rim: 0.13 },
+          { u: -0.14, v: 0.26, rad: 0.21, depth: 0.22, rim: 0.11 },
+          { u: 0.05, v: 0.03, rad: 0.30, depth: 0.20, rim: 0.10 },
+          { u: -0.36, v: 0.08, rad: 0.16, depth: 0.26, rim: 0.13 },
+          { u: 0.12, v: 0.36, rad: 0.14, depth: 0.21, rim: 0.10 },
+          { u: -0.05, v: -0.42, rad: 0.13, depth: 0.22, rim: 0.11 }
+        ];
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const dx = (x - cx) / r;
+            const dy = (y - cy) / r;
+            const dist2 = dx * dx + dy * dy;
+            if (dist2 > 1.0) continue;
+
+            const z = Math.sqrt(Math.max(0, 1.0 - dist2));
+            const ndotl = Math.max(0.12, dx * -0.48 + dy * -0.44 + z * 0.76);
+            const nMacro = fbm(dx * 3.4 + 5.2, dy * 3.4 + 9.1, 4);
+            const nFine = fbm(dx * 11.5 - 2.7, dy * 11.5 + 4.3, 3);
+            const angle = Math.atan2(dy, dx);
+            const rayStreak = Math.pow(Math.max(0, Math.cos(angle * 7 + nMacro * 3.5)), 6) * (1.0 - Math.min(1.0, Math.hypot(dx + 0.14, dy + 0.26) * 1.15)) * 0.16;
+
+            let mare = (nMacro - 0.44) * 0.56 + (nFine - 0.5) * 0.22 - rayStreak;
+            let rimBoost = 0;
+
+            for (let c = 0; c < craters.length; c++) {
+              const cr = craters[c];
+              const cd = Math.hypot(dx - cr.u, dy - cr.v) / cr.rad;
+              if (cd < 1.0) {
+                mare += (1.0 - cd * cd) * cr.depth;
+              } else if (cd < 1.24) {
+                rimBoost += Math.sin(((cd - 1.0) / 0.24) * Math.PI) * cr.rim;
+              }
+            }
+
+            const limbRim = Math.pow(1.0 - z, 2.4) * 0.18;
+            const lum = Math.max(0.18, Math.min(1.0, ndotl * 0.92 + limbRim + rimBoost - mare * 0.68));
+            const idx = (y * size + x) * 4;
+            d[idx]     = Math.round(168 + lum * 87);
+            d[idx + 1] = Math.round(188 + lum * 67);
+            d[idx + 2] = Math.round(216 + lum * 39);
+            d[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+
+        cloudyNightMoonCanvas = off;
+        cloudyNightMoonKey = key;
+        return off;
+      }
+
+      /**
+       * Pre-renders a rich 3D volumetric moonlit cloud bank texture with royal-blue
+       * and ice-silver self-shadowing so cloudy night never looks like a flat cutout.
+       */
+      function getCloudyNightVolumetricCloud(w, h) {
+        const key = `${Math.round(w / 2)}x${Math.round(h / 2)}`;
+        if (cloudyNightBackdropCanvas && cloudyNightBackdropKey === key) {
+          return cloudyNightBackdropCanvas;
+        }
+        const cw = Math.max(320, Math.min(960, Math.round(w * 0.75)));
+        const ch = Math.max(180, Math.min(540, Math.round(h * 0.65)));
+        const off = document.createElement('canvas');
+        off.width = cw;
+        off.height = ch;
+        const ctx = off.getContext('2d');
+        const img = ctx.createImageData(cw, ch);
+        const d = img.data;
+
+        const moonDirX = 0.42;
+        const moonDirY = -0.88;
+
+        const sampleCloudVol = (u, v) => {
+          const mainCrown = Math.exp(-(Math.pow((u - 0.50) / 0.24, 2) + Math.pow((v - 0.52) / 0.28, 2)));
+          const leftWing = Math.exp(-(Math.pow((u - 0.24) / 0.26, 2) + Math.pow((v - 0.56) / 0.22, 2)));
+          const rightWing = Math.exp(-(Math.pow((u - 0.76) / 0.25, 2) + Math.pow((v - 0.58) / 0.22, 2)));
+          const baseRoll = Math.exp(-Math.pow((v - 0.74) / 0.16, 2)) * (0.45 + 0.55 * Math.sin(u * Math.PI * 3));
+          const env = Math.max(mainCrown * 1.15, leftWing * 0.92, rightWing * 0.94, baseRoll);
+
+          if (env < 0.03) return 0;
+
+          const wx = (fbm(u * 4.5 + 2.1, v * 4.5 - 1.4, 3) - 0.5) * 0.09;
+          const wy = (fbm(u * 4.5 - 3.7, v * 4.5 + 2.8, 3) - 0.5) * 0.08;
+          const n1 = fbm((u + wx) * 7.5 + 6.3, (v + wy) * 7.0 + 1.9, 5);
+          const n2 = fbm((u + wx) * 18.0 - 4.2, (v + wy) * 16.5 + 5.1, 4);
+          const billow = n1 * 0.72 + n2 * 0.28;
+
+          const edgeFade = Math.min(1, u * 7) * Math.min(1, (1 - u) * 7) * Math.min(1, v * 6) * Math.min(1, (1 - v) * 5);
+          return Math.max(0, (env * 1.18 + (billow - 0.46) * 0.85 - 0.28) * edgeFade);
+        };
+
+        for (let y = 0; y < ch; y++) {
+          const v = y / Math.max(1, ch - 1);
+          for (let x = 0; x < cw; x++) {
+            const u = x / Math.max(1, cw - 1);
+            const dens = sampleCloudVol(u, v);
+            const idx = (y * cw + x) * 4;
+            if (dens <= 0.01) {
+              d[idx + 3] = 0;
+              continue;
+            }
+
+            const dMoon = sampleCloudVol(u + moonDirX * 0.025, v + moonDirY * 0.032);
+            const dDeep = sampleCloudVol(u + moonDirX * 0.055, v + moonDirY * 0.070);
+            const lit = Math.max(0, Math.min(1, 0.45 + (dens - dMoon) * 3.2 + (dens - dDeep) * 1.8 - v * 0.28));
+            const rim = Math.max(0, 1 - Math.abs(dens - 0.22) * 4.2) * Math.max(0, (dens - dMoon) * 3.0);
+
+            const r = 16 + lit * 135 + rim * 75;
+            const g = 34 + lit * 155 + rim * 70;
+            const b = 96 + lit * 152 + rim * 32;
+            const alpha = Math.max(0, Math.min(248, Math.round(dens * 285)));
+
+            d[idx]     = Math.max(0, Math.min(255, Math.round(r)));
+            d[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+            d[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+            d[idx + 3] = alpha;
+          }
+        }
+
+        ctx.putImageData(img, 0, 0);
+        cloudyNightBackdropCanvas = off;
+        cloudyNightBackdropKey = key;
+        return off;
+      }
+
+      function drawClearNightCanvas(w, h, t, withLightClouds = false) {
+        if (!withLightClouds) {
+          const base = getClearNightBase(w, h);
+          const driftX = Math.sin(t * 0.035) * 4;
+          const driftY = Math.cos(t * 0.025) * 2.5;
+          bgCtx.save();
+          bgCtx.imageSmoothingEnabled = true;
+          bgCtx.imageSmoothingQuality = 'high';
+          bgCtx.fillStyle = '#0a0b10';
+          bgCtx.fillRect(0, 0, w, h);
+          // Slight zoom-out margin so the entire high-detail starfield & Milky Way span cleanly
+          const padX = Math.round(w * 0.03);
+          const padY = Math.round(h * 0.03);
+          bgCtx.drawImage(base, driftX - padX, driftY - padY, w + padX * 2, h + padY * 2);
+          bgCtx.restore();
+
+          clearNightTwinkleStars.forEach((st, idx) => {
+            const sx = st.x * w + driftX;
+            const sy = st.y * h + driftY;
+            const twinkle = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(t * 2.1 + st.phase));
+            fgCtx.fillStyle = `rgba(255, 251, 235, ${(twinkle * 0.82).toFixed(2)})`;
+            fgCtx.beginPath();
+            fgCtx.arc(sx, sy, st.r * 0.92, 0, Math.PI * 2);
+            fgCtx.fill();
+
+            if (idx % 5 === 0 && twinkle > 0.82) {
+              const arm = (st.r * 3.8) * twinkle;
+              fgCtx.strokeStyle = `rgba(255, 250, 240, ${((twinkle - 0.82) * 3.2).toFixed(2)})`;
+              fgCtx.lineWidth = 0.85;
+              fgCtx.beginPath();
+              fgCtx.moveTo(sx - arm, sy);
+              fgCtx.lineTo(sx + arm, sy);
+              fgCtx.moveTo(sx, sy - arm);
+              fgCtx.lineTo(sx, sy + arm);
+              fgCtx.stroke();
+            }
+          });
+          return;
+        }
+
+        const nightGrad = bgCtx.createLinearGradient(0, 0, 0, h);
+        nightGrad.addColorStop(0.00, '#030816');
+        nightGrad.addColorStop(0.45, '#07193b');
+        nightGrad.addColorStop(0.80, '#0c2a5e');
+        nightGrad.addColorStop(1.00, '#113778');
+        bgCtx.fillStyle = nightGrad;
+        bgCtx.fillRect(0, 0, w, h);
+
+        nightStars.slice(0, 65).forEach((st, idx) => {
+          if (st.y > h * 0.48) return;
+          const twinkle = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 2.1 + st.phase));
+          bgCtx.fillStyle = idx % 3 === 0
+            ? `rgba(147, 197, 253, ${twinkle.toFixed(2)})`
+            : `rgba(241, 245, 249, ${(twinkle * 0.85).toFixed(2)})`;
+          bgCtx.beginPath();
+          bgCtx.arc(st.x, st.y, st.r * (idx % 5 === 0 ? 1.4 : 0.95), 0, Math.PI * 2);
+          bgCtx.fill();
+        });
+
+        const moonR = Math.max(28, Math.min(50, Math.min(w, h) * 0.046));
+        const moonSprite = getCloudyNightMoon(moonR);
+        const moonX = w * 0.72 + Math.sin(t * 0.08) * 6;
+        const moonY = h * 0.20;
+        bgCtx.drawImage(
+          moonSprite,
+          moonX - moonSprite.width * 0.5,
+          moonY - moonSprite.height * 0.5
+        );
+
+        const volCloud = getCloudyNightVolumetricCloud(w, h);
+        const spanW = w + volCloud.width * 0.7;
+
+        // Upper/mid drifting 3D cloud layers
+        const upperShift = ((w * 0.10 + t * 7.5) % spanW) - volCloud.width * 0.35;
+        bgCtx.save();
+        bgCtx.globalAlpha = 0.78;
+        bgCtx.drawImage(volCloud, upperShift, h * 0.24, volCloud.width * 0.85, volCloud.height * 0.72);
+        bgCtx.restore();
+
+        // Main foreground 3D billowing cloud bank
+        const mainShift = ((w * 0.28 + t * 12.0) % spanW) - volCloud.width * 0.35;
+        const mainY = h * 0.42 + Math.sin(t * 0.36) * 4;
+        fgCtx.save();
+        fgCtx.globalAlpha = 0.96;
+        fgCtx.drawImage(volCloud, mainShift, mainY, volCloud.width * 1.05, volCloud.height * 0.92);
+        fgCtx.restore();
+
+        // Lower-right 3D cloud bank with parallax drift
+        const rightShift = ((w * 0.68 + t * 14.5) % spanW) - volCloud.width * 0.35;
+        const rightY = h * 0.54 + Math.cos(t * 0.32) * 3.5;
+        fgCtx.save();
+        fgCtx.globalAlpha = 0.90;
+        fgCtx.translate(rightShift + volCloud.width * 0.45, rightY);
+        fgCtx.scale(-1, 1);
+        fgCtx.drawImage(volCloud, -volCloud.width * 0.45, 0, volCloud.width * 0.9, volCloud.height * 0.82);
+        fgCtx.restore();
+      }
 
       function resizeCanvases() {
         const w = window.innerWidth, h = window.innerHeight;
@@ -2122,6 +2928,11 @@
           c.classList.toggle('active', c.dataset.fx === fxMode);
         });
 
+        const globeLayerEl = document.getElementById('globe-layer');
+        if (globeLayerEl) {
+          globeLayerEl.classList.toggle('fx-hidden', mode !== 'space');
+        }
+
         const isClassic = solarMode === 'classic';
         if (renderer) {
           renderer.toneMapping = isClassic ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
@@ -2139,9 +2950,11 @@
         }
 
         if (sunLight && ambientLight && atmosMesh && starField) {
-          const isNight = isNightHour24();
+          const isNight = mode === 'clearnight' || mode === 'cloudynight' || isNightHour24();
           const contrastedMap = {
             space:       { amb: 0x94a3b8, ambI: 0.34, sun: 0xfffbeb, sunI: 1.32, glow: '#0ea5e9', stars: 0.92 },
+            clearnight:  { amb: 0x475569, ambI: 0.32, sun: 0xbae6fd, sunI: 0.85, glow: '#1d4ed8', stars: 0.92 },
+            cloudynight: { amb: 0x475569, ambI: 0.32, sun: 0xcbd5e1, sunI: 0.75, glow: '#1e3a8a', stars: 0.65 },
             sunny:       isNight
               ? { amb: 0x475569, ambI: 0.32, sun: 0xbae6fd, sunI: 0.85, glow: '#1d4ed8', stars: 0.85 }
               : { amb: 0xb45309, ambI: 0.42, sun: 0xfde68a, sunI: 1.45, glow: '#f59e0b', stars: 0.12 },
@@ -2157,6 +2970,8 @@
           };
           const classicMap = {
             space:       { amb: 0xdbeafe, ambI: 0.65, sun: 0xfffbeb, sunI: 1.45, glow: '#38bdf8', stars: 0.92 },
+            clearnight:  { amb: 0x64748b, ambI: 0.48, sun: 0xe0f2fe, sunI: 0.95, glow: '#38bdf8', stars: 0.92 },
+            cloudynight: { amb: 0x64748b, ambI: 0.45, sun: 0xcbd5e1, sunI: 0.82, glow: '#3b82f6', stars: 0.65 },
             sunny:       isNight
               ? { amb: 0x64748b, ambI: 0.48, sun: 0xe0f2fe, sunI: 0.95, glow: '#38bdf8', stars: 0.85 }
               : { amb: 0xfef3c7, ambI: 0.85, sun: 0xffd27d, sunI: 1.65, glow: '#fbbf24', stars: 0.12 },
@@ -2217,33 +3032,6 @@
         }
       }
 
-      function drawClearNightCanvas(w, h, t, withLightClouds = false) {
-        bgCtx.fillStyle = '#000000';
-        bgCtx.fillRect(0, 0, w, h);
-
-        nightStars.forEach((st) => {
-          const twinkle = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 2.2 + st.phase));
-          bgCtx.fillStyle = `rgba(255, 255, 255, ${twinkle.toFixed(2)})`;
-          bgCtx.beginPath();
-          bgCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-          bgCtx.fill();
-        });
-
-        if (withLightClouds) {
-          cloudPuffs.forEach((c) => {
-            c.x += c.speed * 0.75;
-            if (c.x - c.r > w) c.x = -c.r;
-            const cg = fgCtx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.r);
-            cg.addColorStop(0, 'rgba(148, 163, 184, 0.14)');
-            cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            fgCtx.fillStyle = cg;
-            fgCtx.beginPath();
-            fgCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-            fgCtx.fill();
-          });
-        }
-      }
-
       function drawWeatherCanvas(now) {
         const w = bgCanvas.width, h = bgCanvas.height;
         const t = now * 0.001;
@@ -2257,47 +3045,154 @@
           return;
         }
 
+        if (activeFx === 'clearnight') {
+          drawClearNightCanvas(w, h, t, false);
+          return;
+        }
+
+        if (activeFx === 'cloudynight') {
+          drawClearNightCanvas(w, h, t, true);
+          return;
+        }
+
         if (activeFx === 'sunny') {
           if (isNight) {
             drawClearNightCanvas(w, h, t, false);
             return;
           }
 
-          const sx = w * 0.5, sy = h * 0.24;
-          const sky = bgCtx.createRadialGradient(sx, sy, 20, sx, sy, Math.max(w, h) * 0.85);
-          sky.addColorStop(0, '#fffbeb');
-          sky.addColorStop(0.25, '#f59e0b');
-          sky.addColorStop(0.6, '#78350f');
-          sky.addColorStop(1, '#1c1005');
+          const sx = w * 0.095, sy = h * 0.165;
+          const sky = bgCtx.createLinearGradient(0, 0, w * 0.18, h);
+          sky.addColorStop(0.00, '#0a4fa3');
+          sky.addColorStop(0.28, '#1569c7');
+          sky.addColorStop(0.62, '#348ce0');
+          sky.addColorStop(0.86, '#6bb2ed');
+          sky.addColorStop(1.00, '#a8d5f7');
           bgCtx.fillStyle = sky;
+          bgCtx.fillRect(0, 0, w, h);
+
+          const sunHalo = bgCtx.createRadialGradient(sx, sy, 4, sx, sy, Math.max(w, h) * 0.34);
+          sunHalo.addColorStop(0.00, 'rgba(255, 255, 255, 1.0)');
+          sunHalo.addColorStop(0.07, 'rgba(255, 255, 255, 0.96)');
+          sunHalo.addColorStop(0.18, 'rgba(224, 242, 254, 0.56)');
+          sunHalo.addColorStop(0.46, 'rgba(125, 211, 252, 0.18)');
+          sunHalo.addColorStop(1.00, 'rgba(56, 189, 248, 0.0)');
+          bgCtx.fillStyle = sunHalo;
           bgCtx.fillRect(0, 0, w, h);
 
           bgCtx.save();
           bgCtx.translate(sx, sy);
-          bgCtx.rotate(t * 0.08);
-          for (let i = 0; i < 16; i++) {
-            bgCtx.rotate((Math.PI * 2) / 16);
-            const rg = bgCtx.createLinearGradient(0, 0, Math.max(w, h) * 0.85, 0);
-            rg.addColorStop(0, 'rgba(254, 240, 138, 0.32)');
-            rg.addColorStop(1, 'rgba(251, 191, 36, 0)');
-            bgCtx.fillStyle = rg;
+          bgCtx.rotate(Math.sin(t * 0.09) * 0.018);
+          const spikeCount = 22;
+          for (let i = 0; i < spikeCount; i++) {
+            const ang = (i * Math.PI * 2) / spikeCount;
+            const isMajor = i % 2 === 0;
+            const isDiagonalRay = i === 2 || i === 3;
+            const spikeLen = (isDiagonalRay ? Math.max(w, h) * 0.42 : (isMajor ? 185 : 112)) + Math.sin(t * 1.2 + i) * 6;
+            const baseHalfW = isMajor ? 3.4 : 1.9;
+            bgCtx.save();
+            bgCtx.rotate(ang);
+            const spGrad = bgCtx.createLinearGradient(0, 0, spikeLen, 0);
+            spGrad.addColorStop(0.00, 'rgba(255, 255, 255, 0.94)');
+            spGrad.addColorStop(0.28, 'rgba(240, 249, 255, 0.40)');
+            spGrad.addColorStop(1.00, 'rgba(255, 255, 255, 0.0)');
+            bgCtx.fillStyle = spGrad;
             bgCtx.beginPath();
-            bgCtx.moveTo(0, 0);
-            bgCtx.lineTo(Math.max(w, h) * 0.85, -22);
-            bgCtx.lineTo(Math.max(w, h) * 0.85, 22);
+            bgCtx.moveTo(0, -baseHalfW);
+            bgCtx.lineTo(spikeLen, 0);
+            bgCtx.lineTo(0, baseHalfW);
             bgCtx.closePath();
             bgCtx.fill();
+            bgCtx.restore();
           }
+          bgCtx.fillStyle = '#ffffff';
+          bgCtx.beginPath();
+          bgCtx.arc(0, 0, 18, 0, Math.PI * 2);
+          bgCtx.fill();
           bgCtx.restore();
 
-          motes.forEach((m) => {
-            m.x += m.vx; m.y += m.vy;
-            if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
-            fgCtx.fillStyle = `rgba(254, 240, 138, ${m.alpha})`;
-            fgCtx.beginPath();
-            fgCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-            fgCtx.fill();
+          const dxAxis = w * 0.66 - sx;
+          const dyAxis = h * 0.65 - sy;
+          const flareItems = [
+            { pos: 0.24, r: 24, fill: 'rgba(186, 230, 253, 0.10)', stroke: null },
+            { pos: 0.45, r: 11, fill: 'rgba(147, 197, 253, 0.14)', stroke: null },
+            { pos: 1.00, r: 16, fill: 'rgba(244, 162, 198, 0.16)', stroke: 'rgba(251, 146, 60, 0.52)' }
+          ];
+          flareItems.forEach((fl) => {
+            const fx = sx + dxAxis * fl.pos;
+            const fy = sy + dyAxis * fl.pos;
+            bgCtx.fillStyle = fl.fill;
+            bgCtx.beginPath();
+            bgCtx.arc(fx, fy, fl.r, 0, Math.PI * 2);
+            bgCtx.fill();
+            if (fl.stroke) {
+              bgCtx.strokeStyle = fl.stroke;
+              bgCtx.lineWidth = 1.8;
+              bgCtx.stroke();
+            }
           });
+
+          const cumulusSprites = getRealCumulusSprites();
+
+          bgCtx.save();
+          bgCtx.imageSmoothingEnabled = true;
+          bgCtx.imageSmoothingQuality = 'high';
+          const bgCloudLayer = [
+            { baseX: w * 0.08, y: h * 0.86, scaleW: Math.max(360, w * 0.34), speed: 6.5, idx: 2, alpha: 0.84, flip: false },
+            { baseX: w * 0.38, y: h * 0.87, scaleW: Math.max(400, w * 0.38), speed: 7.0, idx: 1, alpha: 0.86, flip: true },
+            { baseX: w * 0.72, y: h * 0.86, scaleW: Math.max(380, w * 0.36), speed: 6.8, idx: 2, alpha: 0.84, flip: false },
+            { baseX: w * 1.04, y: h * 0.87, scaleW: Math.max(360, w * 0.34), speed: 6.5, idx: 0, alpha: 0.82, flip: true }
+          ];
+          bgCloudLayer.forEach((c) => {
+            const sp = cumulusSprites[c.idx];
+            const cw = c.scaleW;
+            const ch = cw * (sp.height / sp.width);
+            const span = w + cw * 1.3;
+            const cx = ((c.baseX + t * c.speed) % span) - cw * 0.65;
+            const cy = c.y - ch * 0.5 + Math.sin(t * 0.32 + c.idx) * 2.2;
+            bgCtx.save();
+            bgCtx.globalAlpha = c.alpha;
+            if (c.flip) {
+              bgCtx.translate(cx + cw * 0.5, cy);
+              bgCtx.scale(-1, 1);
+              bgCtx.drawImage(sp, -cw * 0.5, 0, cw, ch);
+            } else {
+              bgCtx.drawImage(sp, cx, cy, cw, ch);
+            }
+            bgCtx.restore();
+          });
+          bgCtx.restore();
+
+          drawSunnyHorizonRidge(bgCtx, w, h);
+
+          fgCtx.save();
+          fgCtx.imageSmoothingEnabled = true;
+          fgCtx.imageSmoothingQuality = 'high';
+          const fgCloudLayer = [
+            { baseX: w * -0.04, y: h * 0.80, scaleW: Math.max(440, w * 0.42), speed: 13.5, idx: 1, alpha: 0.94, flip: false },
+            { baseX: w * 0.31,  y: h * 0.77, scaleW: Math.max(540, w * 0.50), speed: 15.0, idx: 0, alpha: 0.97, flip: false },
+            { baseX: w * 0.76,  y: h * 0.75, scaleW: Math.max(490, w * 0.46), speed: 14.2, idx: 1, alpha: 0.94, flip: true },
+            { baseX: w * 1.14,  y: h * 0.79, scaleW: Math.max(450, w * 0.42), speed: 13.8, idx: 2, alpha: 0.92, flip: false }
+          ];
+          fgCloudLayer.forEach((c) => {
+            const sp = cumulusSprites[c.idx];
+            const cw = c.scaleW;
+            const ch = cw * (sp.height / sp.width);
+            const span = w + cw * 1.35;
+            const cx = ((c.baseX + t * c.speed) % span) - cw * 0.68;
+            const cy = c.y - ch * 0.5 + Math.sin(t * 0.42 + c.baseX * 0.01) * 3.5;
+            fgCtx.save();
+            fgCtx.globalAlpha = c.alpha;
+            if (c.flip) {
+              fgCtx.translate(cx + cw * 0.5, cy);
+              fgCtx.scale(-1, 1);
+              fgCtx.drawImage(sp, -cw * 0.5, 0, cw, ch);
+            } else {
+              fgCtx.drawImage(sp, cx, cy, cw, ch);
+            }
+            fgCtx.restore();
+          });
+          fgCtx.restore();
           return;
         }
 
@@ -2322,17 +3217,17 @@
           bgCtx.fillStyle = sunGlow;
           bgCtx.fillRect(0, 0, w, h);
 
-          cloudPuffs.forEach((c) => {
-            c.x += c.speed * 1.1;
-            if (c.x - c.r > w) c.x = -c.r;
-            const cg = bgCtx.createRadialGradient(c.x, c.y, 12, c.x, c.y, c.r);
-            cg.addColorStop(0, 'rgba(226, 232, 240, 0.24)');
-            cg.addColorStop(0.65, 'rgba(148, 163, 184, 0.11)');
-            cg.addColorStop(1, 'rgba(15, 23, 42, 0)');
-            bgCtx.fillStyle = cg;
-            bgCtx.beginPath();
-            fgCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-            bgCtx.fill();
+          const sprites = getRealCumulusSprites();
+          cloudPuffs.slice(0, 5).forEach((c, idx) => {
+            const sp = sprites[idx % sprites.length];
+            const cw = Math.max(240, c.r * 1.45);
+            const ch = cw * (sp.height / sp.width);
+            const cx = ((c.x + t * 10) % (w + cw)) - cw * 0.4;
+            const cy = Math.min(h * 0.82, Math.max(h * 0.25, c.y));
+            bgCtx.save();
+            bgCtx.globalAlpha = 0.86;
+            bgCtx.drawImage(sp, cx, cy, cw, ch);
+            bgCtx.restore();
           });
           return;
         }
@@ -2349,44 +3244,38 @@
           g.addColorStop(1, '#050811');
           bgCtx.fillStyle = g;
           bgCtx.fillRect(0, 0, w, h);
-          cloudPuffs.forEach((c) => {
-            c.x += c.speed;
-            if (c.x - c.r > w) c.x = -c.r;
-            const cg = bgCtx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.r);
-            cg.addColorStop(0, 'rgba(148, 163, 184, 0.18)');
-            cg.addColorStop(1, 'rgba(15, 23, 42, 0)');
-            bgCtx.fillStyle = cg;
-            bgCtx.beginPath();
-            bgCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-            bgCtx.fill();
+          const sprites = getRealCumulusSprites();
+          cloudPuffs.slice(0, 6).forEach((c, idx) => {
+            const sp = sprites[idx % sprites.length];
+            const cw = Math.max(280, c.r * 1.65);
+            const ch = cw * (sp.height / sp.width);
+            const cx = ((c.x + t * 8.5) % (w + cw)) - cw * 0.4;
+            const cy = Math.min(h * 0.85, Math.max(h * 0.2, c.y));
+            bgCtx.save();
+            bgCtx.globalAlpha = 0.78;
+            bgCtx.filter = 'brightness(0.76)';
+            bgCtx.drawImage(sp, cx, cy, cw, ch);
+            bgCtx.restore();
           });
           return;
         }
 
         if (activeFx === 'rain' || activeFx === 'thunder') {
           const isThunder = activeFx === 'thunder';
-          if (isNight) {
-            bgCtx.fillStyle = '#000000';
-            bgCtx.fillRect(0, 0, w, h);
-          } else {
-            const g = bgCtx.createLinearGradient(0, 0, 0, h);
-            g.addColorStop(0, isThunder ? '#090d1f' : '#0a1f36');
-            g.addColorStop(0.6, isThunder ? '#141d38' : '#0f2c4a');
-            g.addColorStop(1, '#040b14');
-            bgCtx.fillStyle = g;
-            bgCtx.fillRect(0, 0, w, h);
-          }
+          drawStormSkyCanvas(w, h, t, isThunder);
 
           if (isThunder) {
-            if (Math.random() < 0.032) spawnLightning();
+            if (Math.random() < 0.008) spawnLightning();
             if (lightningFlash > 0.02) {
-              bgCtx.fillStyle = `rgba(224, 242, 254, ${lightningFlash * 0.34})`;
+              bgCtx.fillStyle = `rgba(224, 242, 254, ${lightningFlash * 0.36})`;
               bgCtx.fillRect(0, 0, w, h);
-              fgCtx.fillStyle = `rgba(186, 230, 253, ${lightningFlash * 0.12})`;
+              fgCtx.fillStyle = `rgba(186, 230, 253, ${lightningFlash * 0.14})`;
               fgCtx.fillRect(0, 0, w, h);
-              if (lightningLight) lightningLight.intensity = lightningFlash * 5.0;
+              if (typeof lightningLight !== 'undefined' && lightningLight) {
+                lightningLight.intensity = lightningFlash * 5.0;
+              }
               lightningFlash *= 0.84;
-            } else if (lightningLight) {
+            } else if (typeof lightningLight !== 'undefined' && lightningLight) {
               lightningLight.intensity = 0;
             }
 
@@ -2655,25 +3544,25 @@
         }
         if (c === 0) {
           return night
-            ? { label: 'Clear Night', icon: '🌙', fx: 'sunny' }
+            ? { label: 'Clear Night', icon: '🌙', fx: 'clearnight' }
             : { label: 'Clear & Sunny', icon: '☀️', fx: 'sunny' };
         }
         if (c === 1) {
           return night
-            ? { label: 'Mostly Clear Night', icon: '🌙', fx: 'sunny' }
+            ? { label: 'Mostly Clear Night', icon: '🌙', fx: 'clearnight' }
             : { label: 'Mostly Sunny', icon: '🌤️', fx: 'sunny' };
         }
         if (c === 2) {
           return night
-            ? { label: 'Scattered Clouds', icon: '🌥️', fx: 'partlysunny' }
+            ? { label: 'Scattered Clouds', icon: '🌥️', fx: 'cloudynight' }
             : { label: 'Scattered Clouds', icon: '⛅', fx: 'partlysunny' };
         }
-        if (c === 3) return { label: 'Overcast & Dry', icon: '☁️', fx: 'cloudy' };
+        if (c === 3) return { label: night ? 'Overcast Night' : 'Overcast & Dry', icon: '☁️', fx: night ? 'cloudynight' : 'cloudy' };
         if (c === 45 || c === 48) return { label: 'Foggy / Hazy', icon: '🌫️', fx: 'fog' };
         if (c >= 51 && c <= 57) return { label: 'Light Drizzle', icon: '🌦️', fx: 'rain' };
         if (c >= 61 && c <= 67) return { label: 'Rainy', icon: '🌧️', fx: 'rain' };
         if (c >= 80 && c <= 82) return { label: 'Passing Showers', icon: '🌦️', fx: 'rain' };
-        return { label: 'Overcast', icon: '☁️', fx: 'cloudy' };
+        return { label: night ? 'Overcast Night' : 'Overcast', icon: '☁️', fx: night ? 'cloudynight' : 'cloudy' };
       }
 
       function getWaqiCategory(aqi) {
@@ -2696,8 +3585,8 @@
         if (t.includes('RAIN')) return 'rain';
         if (t.includes('SMOG') || t.includes('HEAVY_SMOG')) return 'aqi';
         if (t.includes('FOG') || t.includes('LIGHT_HAZE')) return 'fog';
-        if (t.includes('CLOUD')) return 'cloudy';
-        if (t.includes('SUN') || t.includes('DRY') || t.includes('CLEAN')) return 'sunny';
+        if (t.includes('CLOUD')) return isNightHour24() ? 'cloudynight' : 'cloudy';
+        if (t.includes('SUN') || t.includes('DRY') || t.includes('CLEAN')) return isNightHour24() ? 'clearnight' : 'sunny';
         return fallbackFx;
       }
 
@@ -2735,16 +3624,20 @@
         const q = String(rawQuery || '').trim();
         if (!q) return null;
         const lowerQ = q.toLowerCase();
+        const cleanBase = lowerQ.split(',')[0].trim();
         if (lowerQ === 'salt lake city' || lowerQ === 'salt lake' || lowerQ === 'bidhannagar') {
           return { name: 'Salt Lake City', country: 'India', lat: 22.5867, lon: 88.4172 };
         }
         if (lowerQ === 'north pole') return { name: 'North Pole', country: 'Arctic', lat: 90.0, lon: 0.0 };
         if (lowerQ === 'south pole') return { name: 'South Pole', country: 'Antarctica', lat: -90.0, lon: 0.0 };
-        const hub = INDIAN_STATE_HUBS[lowerQ];
+        const hub = INDIAN_STATE_HUBS[lowerQ] || INDIAN_STATE_HUBS[cleanBase];
         if (hub) return { ...hub };
 
         const dirCity = INDIA_CITIES_DIRECTORY.find(
-          (item) => item.name.toLowerCase() === lowerQ || `${item.name.toLowerCase()}, ${item.state.toLowerCase()}` === lowerQ
+          (item) =>
+            item.name.toLowerCase() === lowerQ ||
+            item.name.toLowerCase() === cleanBase ||
+            `${item.name.toLowerCase()}, ${item.state.toLowerCase()}` === lowerQ
         );
         if (dirCity) {
           return { name: dirCity.name, country: 'India', lat: dirCity.lat, lon: dirCity.lon };
@@ -2752,21 +3645,48 @@
 
         try {
           const res = await fetch(
-            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en&format=json`
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=en&format=json`
           );
           const data = await res.json();
           const list = data.results || [];
-          if (!list.length) return null;
-          const pick = list.find((item) => item.country_code === 'IN') || list[0];
-          return {
-            name: pick.name,
-            country: pick.country || 'Earth',
-            lat: Number(pick.latitude),
-            lon: Number(pick.longitude)
-          };
-        } catch (_) {
-          return null;
-        }
+          if (list.length) {
+            const pick = list.find((item) => item.country_code === 'IN') || list[0];
+            return {
+              name: pick.name,
+              country: pick.country || 'Earth',
+              lat: Number(pick.latitude),
+              lon: Number(pick.longitude)
+            };
+          }
+        } catch (_) {}
+
+        try {
+          const nomRes = await fetch(
+            `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q + ', India')}&format=json&limit=3&addressdetails=1`
+          );
+          if (nomRes.ok) {
+            const nomList = await nomRes.json();
+            if (Array.isArray(nomList) && nomList.length) {
+              const top = nomList[0];
+              const addr = top.address || {};
+              const resolvedName =
+                addr.suburb ||
+                addr.neighbourhood ||
+                addr.town ||
+                addr.city ||
+                addr.village ||
+                String(top.display_name || q).split(',')[0].trim();
+              return {
+                name: resolvedName,
+                country: addr.country || 'India',
+                lat: Number(top.lat),
+                lon: Number(top.lon)
+              };
+            }
+          }
+        } catch (_) {}
+
+        return null;
       }
 
       async function fetchCityAndOpen(cityObj, shouldZoom = true) {
@@ -2776,7 +3696,7 @@
           lat: Number(cityObj.lat),
           lon: Number(cityObj.lon)
         };
-
+        cachedPollutantProjection = null;
         const latStr = `${Math.abs(selectedCity.lat).toFixed(2)}°${selectedCity.lat >= 0 ? 'N' : 'S'}`;
         const lonStr = `${Math.abs(selectedCity.lon).toFixed(2)}°${selectedCity.lon >= 0 ? 'E' : 'W'}`;
         selectedCityLocalHour = estimateHourFromLongitude(selectedCity.lon);
@@ -3396,10 +4316,12 @@
             : (isSnowNow || isSubZeroColdSky) ? 'snow'
             : (condLower.includes('fog') || condLower.includes('hazy') || condLower.includes('mist')) ? 'fog'
             : (condLower.includes('rain') || condLower.includes('drizzle') || condLower.includes('shower')) ? 'rain'
+            : (isNightNow && (condLower.includes('sun') || condLower.includes('clear'))) ? 'clearnight'
             : (!isNightNow && (condLower.includes('sun') || condLower.includes('clear') || condLower.includes('dry'))) ? 'sunny'
             : (!isNightNow && (condLower.includes('scattered') || condLower.includes('partly'))) ? 'partlysunny'
+            : (isNightNow && (condLower.includes('cloud') || condLower.includes('overcast'))) ? 'cloudynight'
             : (condLower.includes('cloud') || condLower.includes('overcast')) ? 'cloudy'
-            : (condLower.includes('sun') || condLower.includes('clear') || condLower.includes('dry')) ? 'sunny'
+            : (condLower.includes('sun') || condLower.includes('clear') || condLower.includes('dry')) ? (isNightNow ? 'clearnight' : 'sunny')
             : wMeta.fx;
 
           liveWeatherFx = labelFx || mapBackendTriggerToFx(t.weatherTrigger, wMeta.fx);
@@ -3549,6 +4471,15 @@
 
         renderClimateTrajectoryChart(baseYear, baseTemp, targetYear, projVal);
 
+        const chartTitleEl = document.getElementById('climate-chart-title');
+        const chartSubEl = document.getElementById('climate-chart-subtitle');
+        const legLineEl = document.getElementById('climate-legend-line');
+        const legBandEl = document.getElementById('climate-legend-band');
+        if (chartTitleEl) chartTitleEl.textContent = 'Decadal Warming Trajectory & Uncertainty Band';
+        if (chartSubEl) chartSubEl.textContent = 'Tap any year node or switch the metric dropdown above to inspect historical & future pollutant levels';
+        if (legLineEl) legLineEl.innerHTML = '<span class="w-2.5 h-0.5 bg-amber-400 inline-block rounded"></span>Projected Mean °C';
+        if (legBandEl) legBandEl.innerHTML = '<span class="w-2.5 h-2.5 bg-sky-400/25 border border-sky-400/50 inline-block rounded-sm"></span>Envelope';
+
         const advEl = document.getElementById('sub-climate-advisories');
         if (advEl) {
           advEl.innerHTML = `
@@ -3657,6 +4588,241 @@
         });
       }
 
+      function computeFallbackPollutantProjection(t, scenario = 'ssp245', yearsBack = 6, yearsForward = 74) {
+        const currentYear = new Date().getFullYear();
+        const ratesMap = {
+          ssp126: { pm2_5: -0.028, pm10: -0.025, no2: -0.032, o3: -0.010, so2: -0.035, co: -0.025, co2_step: 1.4 },
+          ssp245: { pm2_5: -0.008, pm10: -0.006, no2: -0.010, o3: 0.003,  so2: -0.012, co: -0.008, co2_step: 2.4 },
+          ssp585: { pm2_5: 0.018,  pm10: 0.016,  no2: 0.020,  o3: 0.012,  so2: 0.015,  co: 0.014,  co2_step: 3.8 }
+        };
+        const rates = ratesMap[scenario] || ratesMap.ssp245;
+        const pm25Live = t.pm25 !== '--' && !Number.isNaN(Number(t.pm25)) ? Number(t.pm25) : 42.0;
+        const pm10Live = t.pm10 !== '--' && !Number.isNaN(Number(t.pm10)) ? Number(t.pm10) : 78.0;
+        const base = {
+          pm2_5: pm25Live,
+          pm10: pm10Live,
+          no: Number((pm25Live * 0.28).toFixed(2)),
+          no2: Number((pm25Live * 0.58).toFixed(2)),
+          o3: 48.0,
+          so2: Number((pm25Live * 0.26).toFixed(2)),
+          co: Number((380 + pm25Live * 4.2).toFixed(2)),
+          co2: Number((426.0 + Math.max(0, currentYear - 2026) * 2.4).toFixed(2))
+        };
+
+        const timeline = [];
+        for (let yr = currentYear - yearsBack; yr <= currentYear + yearsForward; yr++) {
+          const delta = yr - currentYear;
+          const row = {
+            year: yr,
+            type: delta < 0 ? 'historical' : (delta === 0 ? 'current' : 'projected')
+          };
+          ['pm2_5', 'pm10', 'no', 'no2', 'o3', 'so2', 'co'].forEach((pol) => {
+            row[pol] = Number(Math.max(0.1, base[pol] * Math.pow(1 + rates[pol], delta)).toFixed(2));
+          });
+          row.co2 = Number(Math.max(280, base.co2 + rates.co2_step * delta).toFixed(2));
+          timeline.push(row);
+        }
+
+        const first = timeline[0];
+        const last = timeline[timeline.length - 1];
+        const percent_change = {};
+        Object.keys(POLLUTANT_META).forEach((k) => {
+          percent_change[k] = first[k] ? Number((((last[k] - first[k]) / first[k]) * 100).toFixed(1)) : 0;
+        });
+
+        return {
+          scenario,
+          current_year: currentYear,
+          baseline_current: base,
+          percent_change,
+          timeline
+        };
+      }
+
+      function renderPollutantProjectionView(t, projData, metricKey, targetYear) {
+        const meta = POLLUTANT_META[metricKey] || POLLUTANT_META.pm2_5;
+        const currentYear = Number(projData.current_year || new Date().getFullYear());
+        const timeline = Array.isArray(projData.timeline) ? projData.timeline : [];
+        if (!timeline.length) return;
+
+        const headingEl = document.getElementById('climate-year-heading');
+        if (headingEl) headingEl.textContent = `${meta.label} · ${targetYear}`;
+
+        const sliderEl = document.getElementById('climate-year-slider');
+        if (sliderEl && Number(sliderEl.value) !== targetYear) sliderEl.value = targetYear;
+
+        document.querySelectorAll('.climate-preset').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.climateYear) === targetYear);
+        });
+
+        const firstRow = timeline[0];
+        const currentRow = timeline.find((r) => Number(r.year) === currentYear) || timeline[Math.min(6, timeline.length - 1)];
+        const targetRow = timeline.reduce((best, r) =>
+          Math.abs(Number(r.year) - targetYear) < Math.abs(Number(best.year) - targetYear) ? r : best
+        , timeline[timeline.length - 1]);
+
+        const pastVal = Number(firstRow[metricKey] ?? 0);
+        const curVal = Number(currentRow[metricKey] ?? 0);
+        const futVal = Number(targetRow[metricKey] ?? 0);
+
+        const histDeltaPct = pastVal ? (((curVal - pastVal) / pastVal) * 100) : 0;
+        const futDeltaPct = curVal ? (((futVal - curVal) / curVal) * 100) : 0;
+        const futSign = futDeltaPct >= 0 ? '+' : '';
+        const histSign = histDeltaPct >= 0 ? '+' : '';
+        const isIncreasing = futDeltaPct > 1.5;
+        const isImproving = futDeltaPct < -1.5;
+
+        const statusBadge = isIncreasing
+          ? { text: 'Rising Trajectory', cls: 'text-rose-300 border-rose-400/50 bg-rose-500/15' }
+          : isImproving
+            ? { text: 'Declining Trajectory', cls: 'text-emerald-300 border-emerald-400/50 bg-emerald-500/15' }
+            : { text: 'Stabilizing Trend', cls: 'text-amber-300 border-amber-400/50 bg-amber-500/15' };
+
+        document.getElementById('sub-climate-content').innerHTML = `
+          <div class="prediction-card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs text-slate-300 font-semibold">Historical (${firstRow.year})</span>
+              <span class="prediction-badge">📜 Past</span>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-200 mt-2">${pastVal.toFixed(1)} <span class="text-xs font-mono text-slate-400">${meta.unit}</span></div>
+            <div class="text-[11px] text-slate-300 mt-1">Change to ${currentYear}: <strong>${histSign}${histDeltaPct.toFixed(1)}%</strong></div>
+          </div>
+          <div class="prediction-card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs text-sky-200 font-semibold">Current Baseline (${currentYear})</span>
+              <span class="prediction-badge">📍 Live</span>
+            </div>
+            <div class="text-2xl font-extrabold text-sky-300 mt-2">${curVal.toFixed(1)} <span class="text-xs font-mono text-sky-200">${meta.unit}</span></div>
+            <div class="text-[11px] text-sky-200 mt-1">${meta.fullName}</div>
+          </div>
+          <div class="prediction-card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs text-amber-200 font-semibold">Projected (${targetRow.year})</span>
+              <span class="prediction-badge">🔮 Forecast</span>
+            </div>
+            <div class="text-2xl font-extrabold mt-2" style="color:${meta.color}">${futVal.toFixed(1)} <span class="text-xs font-mono text-slate-300">${meta.unit}</span></div>
+            <div class="text-[11px] text-slate-300 mt-1">WHO Guideline Ref: ${meta.safeLimit} ${meta.unit}</div>
+          </div>
+          <div class="prediction-card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs text-sky-200 font-semibold">Future Shift (${currentYear}→${targetRow.year})</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadge.cls}">${statusBadge.text}</span>
+            </div>
+            <div class="text-2xl font-extrabold ${isIncreasing ? 'text-rose-300' : isImproving ? 'text-emerald-300' : 'text-amber-300'} mt-2">${futSign}${futDeltaPct.toFixed(1)}%</div>
+            <div class="text-[11px] text-slate-400 mt-1">Pathway: ${String(projData.scenario || selectedClimateScenario).toUpperCase()}</div>
+          </div>
+        `;
+
+        const chartTitleEl = document.getElementById('climate-chart-title');
+        const chartSubEl = document.getElementById('climate-chart-subtitle');
+        const legLineEl = document.getElementById('climate-legend-line');
+        const legBandEl = document.getElementById('climate-legend-band');
+        if (chartTitleEl) chartTitleEl.textContent = `${meta.fullName} — Historical & Future Projection (${firstRow.year}–2100)`;
+        if (chartSubEl) chartSubEl.textContent = `Solid line = Historical observations (${firstRow.year}–${currentYear}) · Dashed line = Scenario projection (${currentYear}–2100)`;
+        if (legLineEl) legLineEl.innerHTML = `<span class="w-2.5 h-0.5 inline-block rounded" style="background:${meta.color}"></span>Historical ${meta.label} (${meta.unit})`;
+        if (legBandEl) legBandEl.innerHTML = `<span class="w-3 h-0.5 border-t-2 border-dashed inline-block" style="border-color:${meta.color}"></span>Projected ${meta.label}`;
+
+        renderPollutantTrajectoryChart(timeline, metricKey, meta, currentYear, targetYear);
+
+        const advEl = document.getElementById('sub-climate-advisories');
+        if (advEl) {
+          advEl.innerHTML = `
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <div class="font-bold text-amber-300 mb-1">🏭 ${meta.label} Emission Drivers</div>
+              <p class="text-slate-300 leading-relaxed">${metricKey === 'co2' ? 'Driven by fossil fuel power generation, industrial combustion, and regional land-use change.' : `Influenced by vehicular exhaust, industrial stacks, construction dust, and seasonal stagnation in ${t.city.name}.`}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <div class="font-bold text-sky-300 mb-1">📉 Scenario Sensitivity (${String(projData.scenario).toUpperCase()})</div>
+              <p class="text-slate-300 leading-relaxed">Switching between SSP1-2.6 (Clean) and SSP5-8.5 (High Emissions) alters ${targetRow.year} ${meta.label} levels substantially.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <div class="font-bold text-emerald-300 mb-1">🛡️ Mitigation &amp; Health Target</div>
+              <p class="text-slate-300 leading-relaxed">Electrifying urban transit, clean industrial scrubbing, and green buffer zones help pull ${meta.label} toward ${meta.safeLimit} ${meta.unit}.</p>
+            </div>
+          `;
+        }
+      }
+
+      function renderPollutantTrajectoryChart(timeline, metricKey, meta, currentYear, activeYear) {
+        const svg = document.getElementById('climate-trajectory-svg');
+        if (!svg) return;
+
+        const keyYears = new Set([timeline[0].year, currentYear - 3, currentYear, 2030, 2040, 2050, 2060, 2075, 2090, 2100, activeYear]);
+        const nodes = timeline.filter((r) => keyYears.has(Number(r.year)));
+        if (!nodes.length) return;
+
+        const vals = nodes.map((n) => Number(n[metricKey] ?? 0));
+        const maxV = Math.max(...vals) * 1.12 || 10;
+        const minV = Math.max(0, Math.min(...vals) * 0.85);
+        const spanV = Math.max(0.5, maxV - minV);
+
+        const leftPad = 52, rightPad = 626, topPad = 24, bottomPad = 134;
+        const stepX = nodes.length > 1 ? (rightPad - leftPad) / (nodes.length - 1) : 0;
+
+        const pts = nodes.map((n, i) => ({
+          x: leftPad + i * stepX,
+          y: bottomPad - ((Number(n[metricKey]) - minV) / spanV) * (bottomPad - topPad),
+          year: Number(n.year),
+          val: Number(n[metricKey]),
+          type: n.type
+        }));
+
+        const curIdx = pts.findIndex((p) => p.year >= currentYear);
+        const histPts = curIdx >= 0 ? pts.slice(0, curIdx + 1) : pts;
+        const projPts = curIdx >= 0 ? pts.slice(curIdx) : [];
+
+        const histPath = buildSmoothPath(histPts);
+        const projPath = projPts.length > 1 ? buildSmoothPath(projPts) : '';
+        const fullArea = `${buildSmoothPath(pts)} L ${pts[pts.length - 1].x.toFixed(1)} ${bottomPad} L ${pts[0].x.toFixed(1)} ${bottomPad} Z`;
+        const midV = ((maxV + minV) / 2);
+        const midY = ((topPad + bottomPad) / 2).toFixed(1);
+        const fmtTick = (v) => v >= 100 ? Math.round(v) : v.toFixed(1);
+
+        let html = `
+          <defs>
+            <linearGradient id="polAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${meta.color}" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="${meta.color}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <line x1="${leftPad}" y1="${topPad}" x2="${rightPad}" y2="${topPad}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4" />
+          <line x1="${leftPad}" y1="${midY}" x2="${rightPad}" y2="${midY}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4" />
+          <line x1="${leftPad}" y1="${bottomPad}" x2="${rightPad}" y2="${bottomPad}" stroke="rgba(148,163,184,0.24)" />
+          <text x="6" y="${topPad + 4}" fill="#64748b" font-size="10" font-family="monospace">${fmtTick(maxV)}</text>
+          <text x="6" y="${Number(midY) + 3}" fill="#64748b" font-size="10" font-family="monospace">${fmtTick(midV)}</text>
+          <text x="6" y="${bottomPad + 3}" fill="#64748b" font-size="10" font-family="monospace">${fmtTick(minV)}</text>
+          <path d="${fullArea}" fill="url(#polAreaGrad)" />
+          ${histPath ? `<path d="${histPath}" fill="none" stroke="${meta.color}" stroke-width="3.2" stroke-linecap="round" />` : ''}
+          ${projPath ? `<path d="${projPath}" fill="none" stroke="${meta.color}" stroke-width="3.0" stroke-dasharray="6 4" stroke-linecap="round" />` : ''}
+        `;
+
+        pts.forEach((pt) => {
+          const isSelected = pt.year === activeYear;
+          const isCurrent = pt.year === currentYear;
+          const valLabel = pt.val >= 100 ? Math.round(pt.val) : pt.val.toFixed(1);
+          html += `
+            <g class="climate-node" data-year="${pt.year}" style="cursor:pointer;">
+              ${isCurrent ? `<line x1="${pt.x.toFixed(1)}" y1="${topPad}" x2="${pt.x.toFixed(1)}" y2="${bottomPad}" stroke="rgba(56,189,248,0.35)" stroke-dasharray="2 3" />` : ''}
+              ${isSelected ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="9" fill="rgba(255,255,255,0.2)" />` : ''}
+              <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${isSelected ? '5.4' : isCurrent ? '4.8' : '3.8'}"
+                fill="${isSelected ? '#ffffff' : isCurrent ? '#38bdf8' : meta.color}" stroke="#0f172a" stroke-width="1.5" />
+              <text x="${pt.x.toFixed(1)}" y="${(pt.y - 10).toFixed(1)}" text-anchor="middle"
+                fill="${isSelected ? '#ffffff' : '#e2e8f0'}" font-size="${isSelected ? '11' : '9.5'}" font-weight="${isSelected ? '800' : '600'}">${valLabel}</text>
+              <text x="${pt.x.toFixed(1)}" y="${bottomPad + 16}" text-anchor="middle"
+                fill="${isSelected ? '#fbbf24' : isCurrent ? '#38bdf8' : '#94a3b8'}" font-size="10" font-weight="${isSelected || isCurrent ? '800' : '600'}">${pt.year}</text>
+            </g>
+          `;
+        });
+
+        svg.innerHTML = html;
+        svg.querySelectorAll('.climate-node').forEach((nodeEl) => {
+          nodeEl.addEventListener('click', () => {
+            const yr = Number(nodeEl.getAttribute('data-year'));
+            if (yr >= 2026) updateClimateProjectionForYear(yr);
+          });
+        });
+      }
+
       async function updateClimateProjectionForYear(rawYear) {
         if (!latestTelemetry) return;
         const clampedYear = Math.min(2100, Math.max(2026, Number(rawYear) || 2050));
@@ -3665,6 +4831,35 @@
         if (yearInput && Number(yearInput.value) !== clampedYear) yearInput.value = clampedYear;
 
         const seq = ++climateRequestSeq;
+
+        if (selectedClimateMetric !== 'temperature') {
+          const cacheKey = `${latestTelemetry.city.name.toLowerCase()}:${selectedClimateScenario}`;
+          if (cachedPollutantProjection && cachedPollutantProjection._cacheKey === cacheKey) {
+            renderPollutantProjectionView(latestTelemetry, cachedPollutantProjection, selectedClimateMetric, clampedYear);
+            return;
+          }
+          try {
+            const data = await fetchBackendJson(
+              `/pollutant-projection?location=${encodeURIComponent(latestTelemetry.city.name)}&scenario=${encodeURIComponent(selectedClimateScenario)}&years_back=6&years_forward=74`,
+              12000
+            );
+            if (seq !== climateRequestSeq) return;
+            if (data && Array.isArray(data.timeline)) {
+              data._cacheKey = cacheKey;
+              cachedPollutantProjection = data;
+              renderPollutantProjectionView(latestTelemetry, data, selectedClimateMetric, clampedYear);
+              return;
+            }
+          } catch (_) {}
+
+          if (seq !== climateRequestSeq) return;
+          const fallbackProj = computeFallbackPollutantProjection(latestTelemetry, selectedClimateScenario, 6, 74);
+          fallbackProj._cacheKey = cacheKey;
+          cachedPollutantProjection = fallbackProj;
+          renderPollutantProjectionView(latestTelemetry, fallbackProj, selectedClimateMetric, clampedYear);
+          return;
+        }
+
         if (clampedYear === 2050 && latestTelemetry.climate2050) {
           renderClimateCards(latestTelemetry, { ...latestTelemetry.climate2050, target_year: 2050 });
           return;
@@ -3902,8 +5097,19 @@
         const todayStr = t.predictedAqiToday != null ? Math.round(t.predictedAqiToday) : 'N/A';
         const tmrwStr = t.predictedAqiTomorrow != null ? Math.round(t.predictedAqiTomorrow) : 'N/A';
         const liveRangeStr = t.aqiRangeDisplay || (t.waqiAqi != null ? `${Math.max(0, Math.round(t.waqiAqi - 15))}-${Math.min(500, Math.round(t.waqiAqi + 15))}` : 'N/A');
-        const todayRangeStr = t.predictedTodayRange ? `[${t.predictedTodayRange}]` : '';
-        const tmrwRangeStr = t.predictedTomorrowRange ? `[${t.predictedTomorrowRange}]` : '';
+        const nextHrRangeStr = t.predictedAqiNextHour != null && !Number.isNaN(Number(t.predictedAqiNextHour))
+          ? `[${Math.max(0, Math.round(Number(t.predictedAqiNextHour) - 10))}-${Math.min(500, Math.round(Number(t.predictedAqiNextHour) + 10))}]`
+          : '';
+        const todayRangeStr = t.predictedTodayRange
+          ? `[${t.predictedTodayRange}]`
+          : (t.predictedAqiToday != null && !Number.isNaN(Number(t.predictedAqiToday))
+            ? `[${Math.max(0, Math.round(Number(t.predictedAqiToday) - 15))}-${Math.min(500, Math.round(Number(t.predictedAqiToday) + 15))}]`
+            : '');
+        const tmrwRangeStr = t.predictedTomorrowRange
+          ? `[${t.predictedTomorrowRange}]`
+          : (t.predictedAqiTomorrow != null && !Number.isNaN(Number(t.predictedAqiTomorrow))
+            ? `[${Math.max(0, Math.round(Number(t.predictedAqiTomorrow) - 15))}-${Math.min(500, Math.round(Number(t.predictedAqiTomorrow) + 15))}]`
+            : '');
 
         const hasValidAqi = t.waqiAqi != null && !Number.isNaN(Number(t.waqiAqi));
         const aqiNum = hasValidAqi ? Number(t.waqiAqi) : 0;
@@ -4137,6 +5343,7 @@
               <div class="p-2 sm:p-2.5 rounded-xl bg-slate-950/65 border border-teal-400/25">
                 <div class="text-[10px] uppercase font-bold text-slate-400">Next Hr</div>
                 <div class="text-xl sm:text-3xl font-extrabold text-teal-300 mt-0.5">${nextHrStr}</div>
+                ${nextHrRangeStr ? `<div class="text-[11px] sm:text-sm font-mono font-bold text-teal-200 mt-0.5">${nextHrRangeStr}</div>` : ''}
               </div>
               <div class="p-2 sm:p-2.5 rounded-xl bg-slate-950/65 border border-amber-400/30">
                 <div class="text-[10px] uppercase font-bold text-slate-400">Today</div>
@@ -4172,48 +5379,149 @@
         const floodPct = probs['Flood Risk'] ?? Math.min(95, Math.round(t.rainChance * 0.7));
         const firePct = probs['Wildfire Thermal Alert'] ?? Math.max(4, Math.round((t.temp - 24) * 3));
         const quakePct = probs['Earthquake Tectonic Warning'] ?? 8;
-        const satUrl = t.satellite?.satellite_map_link || `https://maps.google.com/?q=${t.city.lat},${t.city.lon}&t=${satMapType}`;
-        const embedSatUrl = `https://maps.google.com/maps?q=${t.city.lat},${t.city.lon}&t=${satMapType}&z=12&ie=UTF8&iwloc=&output=embed`;
+        const recentQuakes = Array.isArray(t.satellite?.disaster_risk_assessment?.recent_earthquakes_500km)
+          ? t.satellite.disaster_risk_assessment.recent_earthquakes_500km
+          : [];
+
+        const baseLat = Number(t.city.lat || 22.5726);
+        const baseLon = Number(t.city.lon || 88.3639);
+        const defaultHazardTargets = {
+          flood: {
+            key: 'flood',
+            label: 'Flood Risk',
+            icon: '💧',
+            pct: Number(floodPct),
+            defaultLayer: 'p',
+            accentClass: 'text-sky-300',
+            placeName: `${t.city.name} Lowland & Drainage Basin`,
+            lat: Number((baseLat - 0.032).toFixed(4)),
+            lon: Number((baseLon + 0.028).toFixed(4)),
+            detail: Number(floodPct) >= 50
+              ? `Elevated surface runoff & drainage accumulation (${t.rainRangeDisplay || `${t.rainChance ?? 0}%`} precip outlook).`
+              : `Normal drainage & runoff conditions (${t.rainRangeDisplay || `${t.rainChance ?? 0}%`} precip outlook).`
+          },
+          seismic: {
+            key: 'seismic',
+            label: 'Seismic Tectonic Risk',
+            icon: '🌐',
+            pct: Number(quakePct),
+            defaultLayer: 'p',
+            accentClass: 'text-emerald-300',
+            placeName: recentQuakes[0]?.place || `${t.city.name} Regional Seismic Sector (500 km)`,
+            lat: Number((baseLat - 0.018).toFixed(4)),
+            lon: Number((baseLon - 0.035).toFixed(4)),
+            detail: recentQuakes[0]
+              ? `Latest USGS record: M${recentQuakes[0].magnitude} near ${recentQuakes[0].place}.`
+              : `No M2.5+ seismic event within 500 km in the past 7 days; continuous tectonic monitoring active.`
+          },
+          wildfire: {
+            key: 'wildfire',
+            label: 'Wildfire Thermal Risk',
+            icon: '🔥',
+            pct: Number(firePct),
+            defaultLayer: 'k',
+            accentClass: 'text-orange-300',
+            placeName: `${t.city.name} Dry/Thermal Periphery`,
+            lat: Number((baseLat + 0.034).toFixed(4)),
+            lon: Number((baseLon + 0.024).toFixed(4)),
+            detail: `Ambient ${t.temp}°C · Humidity ${t.humidity}% · Wind ${t.windSpeed} km/h ${t.windDirCompass || ''}.`
+          }
+        };
+
+        const hazardTargets = {};
+        Object.keys(defaultHazardTargets).forEach((k) => {
+          const baseObj = defaultHazardTargets[k];
+          const customObj = customHazardPlaces[k];
+          if (customObj) {
+            hazardTargets[k] = {
+              ...baseObj,
+              placeName: customObj.placeName,
+              lat: Number(customObj.lat).toFixed(4),
+              lon: Number(customObj.lon).toFixed(4),
+              detail: `${baseObj.detail} · Pinned hotspot: ${customObj.placeName}`
+            };
+          } else {
+            hazardTargets[k] = {
+              ...baseObj,
+              lat: Number(baseObj.lat).toFixed(4),
+              lon: Number(baseObj.lon).toFixed(4)
+            };
+          }
+        });
+
+        const activeHazard = hazardTargets[activeHazardTab] || hazardTargets.flood;
+        const satUrl = t.satellite?.satellite_map_link || `https://maps.google.com/?q=${activeHazard.lat},${activeHazard.lon}&t=${satMapType}`;
+        const embedSatUrl = `https://maps.google.com/maps?q=${activeHazard.lat},${activeHazard.lon}&t=${satMapType}&z=13&ie=UTF8&iwloc=&output=embed`;
 
         const extLink = document.getElementById('sat-external-link');
         if (extLink) extLink.href = satUrl;
 
         document.getElementById('sub-satellite-content').innerHTML = `
-          <div class="prediction-card p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-sky-200 font-semibold">Predicted Flood Risk</span>
-              <span class="prediction-badge">🔮 Probability</span>
+          <button type="button" data-hazard-tab="flood" class="hazard-tab-btn prediction-card p-4 text-left transition cursor-pointer ${activeHazard.key === 'flood' ? 'ring-2 ring-sky-400' : 'opacity-85 hover:opacity-100'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-sky-200 font-semibold">💧 Flood Risk</span>
+              <span class="prediction-badge">${floodPct}%</span>
             </div>
             <div class="text-2xl font-extrabold text-sky-300 mt-2">${floodPct}%</div>
-          </div>
-          <div class="prediction-card p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-sky-200 font-semibold">Wildfire Thermal Risk</span>
-              <span class="prediction-badge">🔮 Probability</span>
-            </div>
-            <div class="text-2xl font-extrabold text-orange-300 mt-2">${firePct}%</div>
-          </div>
-          <div class="prediction-card p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-sky-200 font-semibold">Seismic Tectonic Risk</span>
-              <span class="prediction-badge">🔮 USGS + Radar</span>
+            <div class="text-[11px] text-slate-300 mt-1 truncate">📍 ${hazardTargets.flood.placeName}</div>
+            <div class="text-[10.5px] font-mono text-sky-300/90 mt-0.5">${hazardTargets.flood.lat}°N, ${hazardTargets.flood.lon}°E</div>
+          </button>
+          <button type="button" data-hazard-tab="seismic" class="hazard-tab-btn prediction-card p-4 text-left transition cursor-pointer ${activeHazard.key === 'seismic' ? 'ring-2 ring-emerald-400' : 'opacity-85 hover:opacity-100'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-sky-200 font-semibold">🌐 Seismic Tectonic Risk</span>
+              <span class="prediction-badge">${quakePct}%</span>
             </div>
             <div class="text-2xl font-extrabold text-emerald-300 mt-2">${quakePct}%</div>
-          </div>
+            <div class="text-[11px] text-slate-300 mt-1 truncate">📍 ${hazardTargets.seismic.placeName}</div>
+            <div class="text-[10.5px] font-mono text-emerald-300/90 mt-0.5">${hazardTargets.seismic.lat}°N, ${hazardTargets.seismic.lon}°E</div>
+          </button>
+          <button type="button" data-hazard-tab="wildfire" class="hazard-tab-btn prediction-card p-4 text-left transition cursor-pointer ${activeHazard.key === 'wildfire' ? 'ring-2 ring-orange-400' : 'opacity-85 hover:opacity-100'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-sky-200 font-semibold">🔥 Wildfire Thermal Risk</span>
+              <span class="prediction-badge">${firePct}%</span>
+            </div>
+            <div class="text-2xl font-extrabold text-orange-300 mt-2">${firePct}%</div>
+            <div class="text-[11px] text-slate-300 mt-1 truncate">📍 ${hazardTargets.wildfire.placeName}</div>
+            <div class="text-[10.5px] font-mono text-orange-300/90 mt-0.5">${hazardTargets.wildfire.lat}°N, ${hazardTargets.wildfire.lon}°E</div>
+          </button>
         `;
+
+        document.querySelectorAll('#sub-satellite-content .hazard-tab-btn').forEach((hBtn) => {
+          hBtn.addEventListener('click', () => {
+            const nextTab = hBtn.getAttribute('data-hazard-tab') || 'flood';
+            activeHazardTab = nextTab;
+            if (hazardTargets[nextTab]?.defaultLayer) {
+              satMapType = hazardTargets[nextTab].defaultLayer;
+            }
+            renderAllPages();
+          });
+        });
 
         const peakHazard = Math.max(floodPct, firePct, quakePct);
         const satWrap = document.getElementById('sat-imagery-wrapper');
         if (satWrap) {
           satWrap.innerHTML = `
             <div class="px-3.5 py-2.5 bg-slate-900/90 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-sky-200">🛰️ Live Orbital Satellite Imagery — ${t.city.name.toUpperCase()} (${t.city.lat.toFixed(4)}°, ${t.city.lon.toFixed(4)}°)</span>
+              <span class="font-bold text-sky-200">${activeHazard.icon} ${activeHazard.label} (${activeHazard.pct}%) — ${activeHazard.placeName} (${activeHazard.lat}°, ${activeHazard.lon}°)</span>
               <div class="flex items-center gap-1.5">
                 <button type="button" data-sat-layer="k" class="sat-layer-btn nav-pill py-1 px-2 text-[11px] ${satMapType === 'k' ? 'active' : ''}">Satellite</button>
                 <button type="button" data-sat-layer="h" class="sat-layer-btn nav-pill py-1 px-2 text-[11px] ${satMapType === 'h' ? 'active' : ''}">Hybrid</button>
                 <button type="button" data-sat-layer="p" class="sat-layer-btn nav-pill py-1 px-2 text-[11px] ${satMapType === 'p' ? 'active' : ''}">Terrain</button>
               </div>
-              <span class="font-mono text-slate-400">Primary Threat: ${t.satellite?.disaster_risk_assessment?.primary_threat_status || 'Normal (No Disaster Imminent)'}</span>
+              <span class="font-mono text-slate-400">${activeHazard.detail}</span>
+            </div>
+            <div class="px-3.5 py-2 bg-slate-950/85 border-b border-white/10 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+              <span class="text-slate-300 font-semibold shrink-0">🎯 Pin Accurate ${activeHazard.label} Place:</span>
+              <input
+                id="hazard-place-input"
+                type="text"
+                placeholder="Enter locality, river basin, fault or town for ${activeHazard.label}..."
+                class="flex-1 bg-slate-900/90 border border-sky-400/30 rounded-lg px-2.5 py-1 text-xs text-white placeholder-slate-400 outline-none focus:border-sky-300"
+              />
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="hazard-place-apply-btn" class="nav-pill py-1 px-2.5 text-[11px] bg-sky-500/20 border-sky-400/40 text-sky-100">Locate</button>
+                <button type="button" id="hazard-place-reset-btn" class="nav-pill py-1 px-2 text-[11px]">Reset</button>
+              </div>
             </div>
             <div class="px-3.5 py-2 bg-slate-950/80 border-b border-white/10">
               <div class="flex items-center justify-between text-[10.5px] font-mono text-slate-300 mb-1">
@@ -4226,7 +5534,7 @@
             </div>
             <div class="relative w-full h-64 sm:h-96 bg-slate-950">
               <iframe
-                title="Satellite Imagery for ${t.city.name}"
+                title="Satellite Imagery for ${activeHazard.placeName}"
                 src="${embedSatUrl}"
                 class="w-full h-full border-0"
                 loading="lazy"
@@ -4240,6 +5548,38 @@
               renderAllPages();
             });
           });
+
+          const hPlaceInput = satWrap.querySelector('#hazard-place-input');
+          const hPlaceApply = satWrap.querySelector('#hazard-place-apply-btn');
+          const hPlaceReset = satWrap.querySelector('#hazard-place-reset-btn');
+          const applyCustomHazardPlace = async () => {
+            const q = (hPlaceInput?.value || '').trim();
+            if (!q) return;
+            const resolved = await resolveCityQuery(q);
+            if (resolved) {
+              customHazardPlaces[activeHazard.key] = {
+                placeName: `${resolved.name}, ${resolved.country || 'India'}`,
+                lat: resolved.lat,
+                lon: resolved.lon
+              };
+              renderAllPages();
+            }
+          };
+          if (hPlaceApply) hPlaceApply.addEventListener('click', applyCustomHazardPlace);
+          if (hPlaceInput) {
+            hPlaceInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                applyCustomHazardPlace();
+              }
+            });
+          }
+          if (hPlaceReset) {
+            hPlaceReset.addEventListener('click', () => {
+              customHazardPlaces[activeHazard.key] = null;
+              renderAllPages();
+            });
+          }
         }
 
         const wrfMetrics = t.wrf?.simulated_atmospheric_metrics || {};
@@ -4297,34 +5637,47 @@
             ? { label: 'Moderate Convective Energy', color: 'text-amber-300' }
             : { label: 'Weak / Capped Convection', color: 'text-emerald-300' };
 
+        const safeSlotIdx = Math.max(0, Math.min(rawProg.length - 1, Number(selectedWrfSlotIdx) || 0));
+        const activeProgSlot = rawProg[safeSlotIdx] || rawProg[0] || {};
+        const activeSlotWind = Number(activeProgSlot.wind_speed_kmh ?? baseWind);
+        const activeSlotGust = Number(activeProgSlot.wind_gusts_kmh ?? baseGust);
+        const activeSlotW80 = Number(activeProgSlot.wind_80m_kmh ?? wind80m);
+        const activeSlotW120 = Number(activeProgSlot.wind_120m_kmh ?? wind120m);
+        const activeSlotPress = Number(activeProgSlot.surface_pressure_mb ?? basePress);
+        const activeSlotCape = Math.round(Number(activeProgSlot.cape_jkg ?? capeVal));
+        const activeSlotDir = activeProgSlot.wind_direction_compass || compassDir;
+        const activeSlotDeg = Math.round(Number(activeProgSlot.wind_direction_degrees ?? windDeg));
+        const activeSlotShear = Number(Math.max(0, activeSlotW120 - activeSlotWind).toFixed(1));
+        const windPowerIndex = Math.min(100, Math.round((activeSlotW80 / 45) * 100));
+
         document.getElementById('sub-wrf-content').innerHTML = `
           <div class="prediction-card p-4">
             <div class="flex items-center justify-between">
-              <span class="text-xs text-sky-200 font-semibold">10m Surface Wind &amp; Peak Gusts</span>
-              <span class="font-mono text-[11px] text-sky-300">${compassDir} (${windDeg}°)</span>
+              <span class="text-xs text-sky-200 font-semibold">${activeProgSlot.horizon_label || 'Now'} Wind &amp; Peak Gusts</span>
+              <span class="font-mono text-[11px] text-sky-300">${activeSlotDir} (${activeSlotDeg}°)</span>
             </div>
-            <div class="text-lg sm:text-xl font-extrabold text-white mt-1.5">${baseWind.toFixed(1)} km/h <span class="text-sm text-amber-300">· Gust ${baseGust.toFixed(1)} km/h</span></div>
-            <div class="text-[11px] text-slate-300 mt-1">Gust Factor: ${(baseGust / Math.max(1, baseWind)).toFixed(2)}× · Shear Δ ${shearDelta.toFixed(1)} km/h</div>
+            <div class="text-lg sm:text-xl font-extrabold text-white mt-1.5">${activeSlotWind.toFixed(1)} km/h <span class="text-sm text-amber-300">· Gust ${activeSlotGust.toFixed(1)} km/h</span></div>
+            <div class="text-[11px] text-slate-300 mt-1">Gust Factor: ${(activeSlotGust / Math.max(1, activeSlotWind)).toFixed(2)}× · Shear Δ ${activeSlotShear.toFixed(1)} km/h</div>
           </div>
           <div class="p-4 rounded-xl bg-white/5 border border-white/10">
             <div class="text-xs text-slate-400">Barometric Pressure &amp; 12h Tendency</div>
-            <div class="text-lg sm:text-xl font-extrabold text-sky-300 mt-1.5">${basePress.toFixed(1)} hPa</div>
+            <div class="text-lg sm:text-xl font-extrabold text-sky-300 mt-1.5">${activeSlotPress.toFixed(1)} hPa</div>
             <div class="text-[11px] text-slate-300 mt-1">${pressTrendLabel}</div>
           </div>
           <div class="p-4 rounded-xl bg-white/5 border border-white/10">
             <div class="text-xs text-slate-400">Convective Energy (CAPE) &amp; PBL Depth</div>
-            <div class="text-lg sm:text-xl font-extrabold text-indigo-200 mt-1.5">${capeVal} J/kg <span class="text-xs font-mono text-slate-300">· PBL ${pblHeight}m</span></div>
-            <div class="text-[11px] ${capeStatus.color} font-semibold mt-1">${stabilityText}</div>
+            <div class="text-lg sm:text-xl font-extrabold text-indigo-200 mt-1.5">${activeSlotCape} J/kg <span class="text-xs font-mono text-slate-300">· PBL ${pblHeight}m</span></div>
+            <div class="text-[11px] ${capeStatus.color} font-semibold mt-1">${stabilityText} · 80m Wind Index ${windPowerIndex}%</div>
           </div>
         `;
 
         const shearPanelEl = document.getElementById('sub-wrf-shear-panel');
         if (shearPanelEl) {
-          const maxLayerWind = Math.max(25, wind120m * 1.15, baseGust * 1.1);
+          const maxLayerWind = Math.max(25, activeSlotW120 * 1.15, activeSlotGust * 1.1);
           const layers = [
-            { alt: '120m Hub Height', val: wind120m, grad: 'from-indigo-400 to-purple-400' },
-            { alt: '80m Boundary Layer', val: wind80m, grad: 'from-sky-400 to-indigo-400' },
-            { alt: '10m Surface Flow', val: baseWind, grad: 'from-teal-400 to-sky-400' }
+            { alt: '120m Hub Height', val: activeSlotW120, grad: 'from-indigo-400 to-purple-400' },
+            { alt: '80m Boundary Layer', val: activeSlotW80, grad: 'from-sky-400 to-indigo-400' },
+            { alt: '10m Surface Flow', val: activeSlotWind, grad: 'from-teal-400 to-sky-400' }
           ];
 
           shearPanelEl.innerHTML = `
@@ -4337,7 +5690,7 @@
                   <text x="87" y="53" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700">E</text>
                   <text x="50" y="92" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700">S</text>
                   <text x="13" y="53" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700">W</text>
-                  <g transform="rotate(${windDeg} 50 50)">
+                  <g transform="rotate(${activeSlotDeg} 50 50)">
                     <line x1="50" y1="76" x2="50" y2="20" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" />
                     <polygon points="50,14 44,26 56,26" fill="#fbbf24" />
                     <circle cx="50" cy="50" r="4" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5" />
@@ -4345,9 +5698,9 @@
                 </svg>
               </div>
               <div class="min-w-0">
-                <div class="text-[11px] uppercase tracking-wider text-sky-300 font-bold">Wind Vector &amp; Azimuth</div>
-                <div class="text-lg font-extrabold text-white mt-0.5">${compassDir} · ${windDeg}°</div>
-                <div class="text-[11px] text-slate-300 mt-1">Vertical Shear (10→120m): <strong class="text-amber-300">+${shearDelta.toFixed(1)} km/h</strong></div>
+                <div class="text-[11px] uppercase tracking-wider text-sky-300 font-bold">Wind Vector (${activeProgSlot.horizon_label || 'Now'})</div>
+                <div class="text-lg font-extrabold text-white mt-0.5">${activeSlotDir} · ${activeSlotDeg}°</div>
+                <div class="text-[11px] text-slate-300 mt-1">Vertical Shear (10→120m): <strong class="text-amber-300">+${activeSlotShear.toFixed(1)} km/h</strong></div>
                 <div class="text-[10.5px] text-slate-400 mt-0.5">${capeStatus.label}</div>
               </div>
             </div>
@@ -4401,11 +5754,27 @@
           const windPath = buildSmoothPath(ptsWind);
           const gustPath = buildSmoothPath(ptsGust);
 
+          const pressVals = rawProg.map((p) => Number(p.surface_pressure_mb ?? basePress));
+          const maxP = Math.max(...pressVals) + 0.8;
+          const minP = Math.min(...pressVals) - 0.8;
+          const pSpan = Math.max(0.5, maxP - minP);
+          const ptsPress = rawProg.map((p, i) => ({
+            x: leftPad + i * stepX,
+            y: bottomPad - ((Number(p.surface_pressure_mb ?? basePress) - minP) / pSpan) * (bottomPad - topPad),
+            val: Number(p.surface_pressure_mb ?? basePress),
+            label: p.horizon_label
+          }));
+          const pressPath = buildSmoothPath(ptsPress);
+          const pressAreaPath = `${pressPath} L ${ptsPress[ptsPress.length - 1].x.toFixed(1)} ${bottomPad} L ${ptsPress[0].x.toFixed(1)} ${bottomPad} Z`;
+
+          const capeList = rawProg.map((p) => Math.max(0, Math.round(Number(p.cape_jkg ?? capeVal))));
+          const maxCape = Math.max(...capeList, 200);
+
           progEl.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <div>
-                <p class="text-xs uppercase tracking-wider text-sky-300 font-bold">12-Hour Deterministic NWP Wind &amp; Gust Progression</p>
-                <p class="text-[11px] text-slate-400">Hourly GFS/ICON boundary-layer evolution for ${t.city.name}</p>
+                <p class="text-xs uppercase tracking-wider text-sky-300 font-bold">12-Hour Deterministic NWP Wind, Gust &amp; Pressure Progression</p>
+                <p class="text-[11px] text-slate-400">Click any horizon card below to inspect boundary-layer profile &amp; 12h pressure/CAPE for ${t.city.name}</p>
               </div>
               <div class="flex items-center gap-3 text-[11px] font-semibold">
                 <span class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-0.5 bg-sky-400 inline-block rounded"></span>10m Wind</span>
@@ -4413,29 +5782,63 @@
               </div>
             </div>
 
-            <div class="w-full h-32 sm:h-36 rounded-xl bg-slate-950/70 border border-sky-400/25 p-2 mb-3">
-              <svg viewBox="0 0 650 132" class="w-full h-full overflow-visible">
-                <line x1="${leftPad}" y1="${topPad}" x2="${rightPad}" y2="${topPad}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4" />
-                <line x1="${leftPad}" y1="${bottomPad}" x2="${rightPad}" y2="${bottomPad}" stroke="rgba(148,163,184,0.22)" />
-                <text x="6" y="${topPad + 4}" fill="#64748b" font-size="10" font-family="monospace">${Math.round(maxW)}k</text>
-                <text x="6" y="${bottomPad + 3}" fill="#64748b" font-size="10" font-family="monospace">${Math.round(minW)}k</text>
-                <path d="${gustPath}" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" />
-                <path d="${windPath}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
-                ${ptsWind.map((pt, i) => {
-                  const gPt = ptsGust[i];
-                  return `
-                    <circle cx="${gPt.x.toFixed(1)}" cy="${gPt.y.toFixed(1)}" r="3.4" fill="#fbbf24" />
-                    <text x="${gPt.x.toFixed(1)}" y="${(gPt.y - 7).toFixed(1)}" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="700">${gPt.val.toFixed(0)}</text>
-                    <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.8" fill="#38bdf8" stroke="#0f172a" stroke-width="1.2" />
-                    <text x="${pt.x.toFixed(1)}" y="${(pt.y + 13).toFixed(1)}" text-anchor="middle" fill="#bae6fd" font-size="9.5" font-weight="700">${pt.val.toFixed(0)}</text>
-                    <text x="${pt.x.toFixed(1)}" y="${bottomPad + 16}" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">${pt.label}</text>
-                  `;
-                }).join('')}
-              </svg>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+              <div class="w-full h-36 sm:h-40 rounded-xl bg-slate-950/70 border border-sky-400/25 p-2">
+                <svg viewBox="0 0 650 132" class="w-full h-full overflow-visible">
+                  <line x1="${leftPad}" y1="${topPad}" x2="${rightPad}" y2="${topPad}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4" />
+                  <line x1="${leftPad}" y1="${bottomPad}" x2="${rightPad}" y2="${bottomPad}" stroke="rgba(148,163,184,0.22)" />
+                  <text x="6" y="${topPad + 4}" fill="#64748b" font-size="10" font-family="monospace">${Math.round(maxW)}k</text>
+                  <text x="6" y="${bottomPad + 3}" fill="#64748b" font-size="10" font-family="monospace">${Math.round(minW)}k</text>
+                  <path d="${gustPath}" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" />
+                  <path d="${windPath}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+                  ${ptsWind.map((pt, i) => {
+                    const gPt = ptsGust[i];
+                    const isSel = i === safeSlotIdx;
+                    return `
+                      ${isSel ? `<line x1="${pt.x.toFixed(1)}" y1="${topPad}" x2="${pt.x.toFixed(1)}" y2="${bottomPad}" stroke="rgba(56,189,248,0.35)" stroke-dasharray="2 3" />` : ''}
+                      <circle cx="${gPt.x.toFixed(1)}" cy="${gPt.y.toFixed(1)}" r="${isSel ? '4.4' : '3.4'}" fill="#fbbf24" />
+                      <text x="${gPt.x.toFixed(1)}" y="${(gPt.y - 7).toFixed(1)}" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="700">${gPt.val.toFixed(0)}</text>
+                      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${isSel ? '5.2' : '3.8'}" fill="${isSel ? '#ffffff' : '#38bdf8'}" stroke="#0f172a" stroke-width="1.2" />
+                      <text x="${pt.x.toFixed(1)}" y="${(pt.y + 13).toFixed(1)}" text-anchor="middle" fill="#bae6fd" font-size="9.5" font-weight="700">${pt.val.toFixed(0)}</text>
+                      <text x="${pt.x.toFixed(1)}" y="${bottomPad + 16}" text-anchor="middle" fill="${isSel ? '#fbbf24' : '#94a3b8'}" font-size="10" font-weight="700">${pt.label}</text>
+                    `;
+                  }).join('')}
+                </svg>
+              </div>
+
+              <div class="w-full h-36 sm:h-40 rounded-xl bg-slate-950/70 border border-indigo-400/25 p-2">
+                <svg viewBox="0 0 650 132" class="w-full h-full overflow-visible">
+                  <defs>
+                    <linearGradient id="wrfPressGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.30" />
+                      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="${leftPad}" y1="${topPad}" x2="${rightPad}" y2="${topPad}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4" />
+                  <line x1="${leftPad}" y1="${bottomPad}" x2="${rightPad}" y2="${bottomPad}" stroke="rgba(148,163,184,0.22)" />
+                  <text x="2" y="${topPad + 4}" fill="#64748b" font-size="9.5" font-family="monospace">${maxP.toFixed(0)}</text>
+                  <text x="2" y="${bottomPad + 3}" fill="#64748b" font-size="9.5" font-family="monospace">${minP.toFixed(0)}</text>
+                  ${ptsPress.map((pt, i) => {
+                    const cVal = capeList[i] || 0;
+                    const barH = Math.max(3, Math.round((cVal / maxCape) * 26));
+                    return `<rect x="${(pt.x - 8).toFixed(1)}" y="${(bottomPad - barH).toFixed(1)}" width="16" height="${barH}" rx="2" fill="rgba(45, 212, 191, 0.24)" />`;
+                  }).join('')}
+                  <path d="${pressAreaPath}" fill="url(#wrfPressGrad)" />
+                  <path d="${pressPath}" fill="none" stroke="#a5b4fc" stroke-width="2.6" stroke-linecap="round" />
+                  ${ptsPress.map((pt, i) => {
+                    const isSel = i === safeSlotIdx;
+                    return `
+                      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${isSel ? '5.0' : '3.6'}" fill="${isSel ? '#fbbf24' : '#a5b4fc'}" stroke="#0f172a" stroke-width="1.2" />
+                      <text x="${pt.x.toFixed(1)}" y="${(pt.y - 8).toFixed(1)}" text-anchor="middle" fill="#e0e7ff" font-size="9.5" font-weight="700">${pt.val.toFixed(0)}</text>
+                      <text x="${pt.x.toFixed(1)}" y="${bottomPad + 16}" text-anchor="middle" fill="${isSel ? '#fbbf24' : '#94a3b8'}" font-size="10" font-weight="700">${pt.label}</text>
+                    `;
+                  }).join('')}
+                </svg>
+              </div>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-              ${rawProg.map((slot) => {
+              ${rawProg.map((slot, idx) => {
                 const wVal = Number(slot.wind_speed_kmh ?? baseWind);
                 const gVal = Number(slot.wind_gusts_kmh ?? baseGust);
                 const pVal = Number(slot.surface_pressure_mb ?? basePress);
@@ -4447,8 +5850,9 @@
                   : wVal >= 15 || spread >= 8 || cVal >= 600
                     ? 'Moderate Mixing'
                     : 'Stable Laminar Flow';
+                const isSelected = idx === safeSlotIdx;
                 return `
-                  <div class="p-3 rounded-xl bg-slate-950/65 border border-sky-400/20">
+                  <button type="button" data-wrf-slot="${idx}" class="wrf-slot-btn p-3 rounded-xl bg-slate-950/65 border text-left transition cursor-pointer ${isSelected ? 'border-amber-400 ring-1 ring-amber-400/60' : 'border-sky-400/20 hover:border-sky-400/50'}">
                     <div class="flex items-center justify-between text-xs font-extrabold text-sky-200">
                       <span>${slot.horizon_label} <span class="text-[10px] font-normal text-slate-400">${slot.local_clock !== slot.horizon_label ? slot.local_clock : ''}</span></span>
                       <span class="font-mono text-[10.5px] text-slate-400">${pVal.toFixed(0)} hPa</span>
@@ -4456,11 +5860,18 @@
                     <div class="text-xs sm:text-sm font-bold text-white mt-1.5">${wVal.toFixed(1)} km/h <span class="text-[11px] text-amber-300">· Gust ${gVal.toFixed(1)}</span></div>
                     <div class="text-[10.5px] font-mono text-slate-400 mt-1">${dirStr} · CAPE ${cVal} J/kg</div>
                     <div class="text-[11px] text-indigo-200 mt-0.5">${regime}</div>
-                  </div>
+                  </button>
                 `;
               }).join('')}
             </div>
           `;
+
+          progEl.querySelectorAll('.wrf-slot-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              selectedWrfSlotIdx = Number(btn.getAttribute('data-wrf-slot')) || 0;
+              renderAllPages();
+            });
+          });
         }
       }
 
@@ -4982,6 +6393,21 @@
 
         const climateYearInput = document.getElementById('climate-target-year');
         const climateYearSlider = document.getElementById('climate-year-slider');
+        const climatePollutantSelect = document.getElementById('climate-pollutant-select');
+        const climateScenarioSelect = document.getElementById('climate-scenario-select');
+        if (climatePollutantSelect) {
+          climatePollutantSelect.addEventListener('change', () => {
+            selectedClimateMetric = climatePollutantSelect.value || 'temperature';
+            updateClimateProjectionForYear(selectedClimateYear);
+          });
+        }
+        if (climateScenarioSelect) {
+          climateScenarioSelect.addEventListener('change', () => {
+            selectedClimateScenario = climateScenarioSelect.value || 'ssp245';
+            cachedPollutantProjection = null;
+            updateClimateProjectionForYear(selectedClimateYear);
+          });
+        }
         climateYearInput.addEventListener('change', () => updateClimateProjectionForYear(climateYearInput.value));
         climateYearInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') updateClimateProjectionForYear(climateYearInput.value);
