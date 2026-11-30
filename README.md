@@ -1,29 +1,55 @@
 # KLIMA — EVS Climate AI
 
-A full-stack Environmental Studies (EVS) climate, weather, and air quality intelligence dashboard powered by a **FastAPI** backend, **scikit-learn** models with automatic in-memory fallbacks, live external API integrations (**WAQI** and **AccuWeather**), and an interactive web dashboard.
+A full-stack **Environmental Studies (EVS)** climate, weather, and air quality intelligence platform built with a **FastAPI** backend, **scikit-learn** models with automatic in-memory fallbacks, live external APIs (**WAQI** and **AccuWeather**), and an interactive 3D globe/map web dashboard.
 
-## Live Deployment
+🌐 **Live Website:** [https://klima-evs.onrender.com](https://klima-evs.onrender.com)
 
-* **Live App & API:** `https://klima-evs.onrender.com`
-* **Health Check:** `https://klima-evs.onrender.com/health`
-* **Dashboard Summary Endpoint:** `https://klima-evs.onrender.com/dashboard-summary?location=Kolkata`
+---
 
-## Key Features
+## Live Deployment & Endpoints
 
-* **Dashboard Aggregation (`/dashboard-summary`):** Combines weather, air quality, climate, satellite, and WRF outputs with graceful fallback handling if an upstream source is slow or unavailable.
-* **Air Quality & Weather Intelligence:** Queries WAQI station readings (with distance validation and Open-Meteo CAMS fallback when needed) and AccuWeather data.
-* **ML Models & Fallbacks:** Loads trained `scikit-learn` models (`rainfall_ml_model.pkl`, `aqi_timeseries_model.pkl`, `disaster_rf_model.pkl`, `wrf_rf_model.pkl`) via `joblib`, automatically building in-memory `RandomForest` fallbacks if a model file is absent or incompatible.
-* **Interactive Frontend:** Includes a 3D globe/map view, quick city hubs, atmosphere/weather modes, and live API latency status.
+* **Live Dashboard & API:** [https://klima-evs.onrender.com](https://klima-evs.onrender.com)
+* **Health Check:** [https://klima-evs.onrender.com/health](https://klima-evs.onrender.com/health)
+* **Dashboard Summary (Kolkata):** [https://klima-evs.onrender.com/dashboard-summary?location=Kolkata](https://klima-evs.onrender.com/dashboard-summary?location=Kolkata)
+
+> **Note:** Hosted on Render's free tier, the instance may spin down after periods of inactivity and take up to ~1 minute to wake on the first request.
+
+---
+
+## Highlights & Capabilities
+
+* **Unified Dashboard Endpoint (`/dashboard-summary`):** Aggregates weather, air quality, climate, satellite, and WRF outputs in parallel with per-task fallback protection.
+* **Smart Air Quality Resolution:** Fetches live station readings from **WAQI**, filters out distant stations, and falls back to **Open-Meteo CAMS** when a local station is unavailable or too far away.
+* **Resilient Machine Learning Pipeline:** Loads trained `scikit-learn` models via `joblib` (`rainfall_ml_model.pkl`, `aqi_timeseries_model.pkl`, `disaster_rf_model.pkl`, `wrf_rf_model.pkl`) and automatically constructs compatible in-memory `RandomForest` fallbacks if any artifact is missing or mismatched.
+* **Interactive Frontend:** Features a 3D globe/map view, quick-select city hubs (Kolkata, Mumbai, New Delhi, Japan, Iceland), atmosphere/weather presets, coordinate lookup, and live API latency telemetry.
+
+---
+
+## Repository Structure
+
+| File / Folder | Purpose |
+| :--- | :--- |
+| `main.py` | FastAPI application, endpoints (`/`, `/health`, `/dashboard-summary`), external API clients, and ML model loader/fallbacks |
+| `requirements.txt` | Python runtime dependencies (`fastapi`, `uvicorn`, `requests`, `urllib3`, `python-dotenv`, `joblib`, `numpy`, `pandas`, `scikit-learn`) |
+| `models/` | Serialized `.pkl` model artifacts loaded at startup when present |
+| `train_*.py` | Model training scripts (rainfall, AQI time-series, climate, disaster, and WRF models) |
+| `test_*.py` / `validate_*.py` | Data download, testing, and model validation scripts |
+
+---
 
 ## Environment Variables
 
-Set these in a local `.env` file (do not commit secrets) and in your hosting platform's environment settings:
+Configure these variables locally in a `.env` file (keep `.env` out of Git) and in your cloud hosting dashboard:
 
-* `WAQI_API_TOKEN` — Token for World Air Quality Index station lookups
-* `ACCUWEATHER_API_KEY` — API key for AccuWeather forecast and weather data
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `WAQI_API_TOKEN` | Recommended | API token for World Air Quality Index station queries |
+| `ACCUWEATHER_API_KEY` | Recommended | API key for AccuWeather weather and forecast lookups |
 
-## Run Locally
+---
 
-1. Install dependencies:
+## Local Setup
+
+1. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
