@@ -4,4 +4,6 @@ requests
 urllib3
 python-dotenv
 joblib
+numpy
 pandas
+scikit-learn
