@@ -4219,7 +4219,7 @@
             hourlySlots: fallbackHourlySlots,
             waqiAqi: aCur.us_aqi ?? null,
             aqiRangeDisplay: null,
-            waqiStation: `${selectedCity.name} Regional Air Feed`,
+            waqiStation: `${t.city.name}, ${t.city.country}`,
             waqiDominant: 'pm25',
             waqiSource: 'Open-Meteo Air Quality',
             predictedAqiNextHour: fbNextHrAqi,
@@ -5098,17 +5098,17 @@
         const tmrwStr = t.predictedAqiTomorrow != null ? Math.round(t.predictedAqiTomorrow) : 'N/A';
         const liveRangeStr = t.aqiRangeDisplay || (t.waqiAqi != null ? `${Math.max(0, Math.round(t.waqiAqi - 15))}-${Math.min(500, Math.round(t.waqiAqi + 15))}` : 'N/A');
         const nextHrRangeStr = t.predictedAqiNextHour != null && !Number.isNaN(Number(t.predictedAqiNextHour))
-          ? `[${Math.max(0, Math.round(Number(t.predictedAqiNextHour) - 10))}-${Math.min(500, Math.round(Number(t.predictedAqiNextHour) + 10))}]`
+          ? `${Math.max(0, Math.round(Number(t.predictedAqiNextHour) - 10))}-${Math.min(500, Math.round(Number(t.predictedAqiNextHour) + 10))}`
           : '';
         const todayRangeStr = t.predictedTodayRange
-          ? `[${t.predictedTodayRange}]`
+          ? String(t.predictedTodayRange)
           : (t.predictedAqiToday != null && !Number.isNaN(Number(t.predictedAqiToday))
-            ? `[${Math.max(0, Math.round(Number(t.predictedAqiToday) - 15))}-${Math.min(500, Math.round(Number(t.predictedAqiToday) + 15))}]`
+            ? `${Math.max(0, Math.round(Number(t.predictedAqiToday) - 15))}-${Math.min(500, Math.round(Number(t.predictedAqiToday) + 15))}`
             : '');
         const tmrwRangeStr = t.predictedTomorrowRange
-          ? `[${t.predictedTomorrowRange}]`
+          ? String(t.predictedTomorrowRange)
           : (t.predictedAqiTomorrow != null && !Number.isNaN(Number(t.predictedAqiTomorrow))
-            ? `[${Math.max(0, Math.round(Number(t.predictedAqiTomorrow) - 15))}-${Math.min(500, Math.round(Number(t.predictedAqiTomorrow) + 15))}]`
+            ? `${Math.max(0, Math.round(Number(t.predictedAqiTomorrow) - 15))}-${Math.min(500, Math.round(Number(t.predictedAqiTomorrow) + 15))}`
             : '');
 
         const hasValidAqi = t.waqiAqi != null && !Number.isNaN(Number(t.waqiAqi));
@@ -5339,21 +5339,21 @@
               <span class="text-xs text-teal-200 font-bold uppercase tracking-wider">Predicted WAQI Trajectory</span>
               <span class="prediction-badge">🔮 AI Forecast</span>
             </div>
-            <div class="grid grid-cols-3 gap-2 mt-3 text-center">
-              <div class="p-2 sm:p-2.5 rounded-xl bg-slate-950/65 border border-teal-400/25">
-                <div class="text-[10px] uppercase font-bold text-slate-400">Next Hr</div>
-                <div class="text-xl sm:text-3xl font-extrabold text-teal-300 mt-0.5">${nextHrStr}</div>
-                ${nextHrRangeStr ? `<div class="text-[11px] sm:text-sm font-mono font-bold text-teal-200 mt-0.5">${nextHrRangeStr}</div>` : ''}
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 mt-3 text-center">
+              <div class="p-2 sm:p-3 rounded-xl bg-slate-950/65 border border-teal-400/25 flex flex-col items-center justify-between min-w-0">
+                <div class="text-[9.5px] sm:text-[10.5px] uppercase font-bold text-slate-400">Next Hr</div>
+                <div class="text-lg sm:text-3xl font-extrabold text-teal-300 mt-0.5 leading-none">${nextHrStr}</div>
+                ${nextHrRangeStr ? `<div class="text-[9.5px] sm:text-xs font-mono font-bold text-teal-200 mt-1 px-1.5 py-0.5 rounded bg-teal-500/10 border border-teal-400/20 whitespace-nowrap">[${nextHrRangeStr}]</div>` : ''}
               </div>
-              <div class="p-2 sm:p-2.5 rounded-xl bg-slate-950/65 border border-amber-400/30">
-                <div class="text-[10px] uppercase font-bold text-slate-400">Today</div>
-                <div class="text-xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">${todayStr}</div>
-                ${todayRangeStr ? `<div class="text-[11px] sm:text-sm font-mono font-bold text-amber-200 mt-0.5">${todayRangeStr}</div>` : ''}
+              <div class="p-2 sm:p-3 rounded-xl bg-slate-950/65 border border-amber-400/30 flex flex-col items-center justify-between min-w-0">
+                <div class="text-[9.5px] sm:text-[10.5px] uppercase font-bold text-slate-400">Today</div>
+                <div class="text-lg sm:text-3xl font-extrabold text-amber-300 mt-0.5 leading-none">${todayStr}</div>
+                ${todayRangeStr ? `<div class="text-[9.5px] sm:text-xs font-mono font-bold text-amber-200 mt-1 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-400/20 whitespace-nowrap">[${todayRangeStr}]</div>` : ''}
               </div>
-              <div class="p-2 sm:p-2.5 rounded-xl bg-slate-950/65 border border-purple-400/30">
-                <div class="text-[10px] uppercase font-bold text-slate-400">Tomorrow</div>
-                <div class="text-xl sm:text-3xl font-extrabold text-purple-300 mt-0.5">${tmrwStr}</div>
-                ${tmrwRangeStr ? `<div class="text-[11px] sm:text-sm font-mono font-bold text-purple-200 mt-0.5">${tmrwRangeStr}</div>` : ''}
+              <div class="p-2 sm:p-3 rounded-xl bg-slate-950/65 border border-purple-400/30 flex flex-col items-center justify-between min-w-0">
+                <div class="text-[9.5px] sm:text-[10.5px] uppercase font-bold text-slate-400">Tomorrow</div>
+                <div class="text-lg sm:text-3xl font-extrabold text-purple-300 mt-0.5 leading-none">${tmrwStr}</div>
+                ${tmrwRangeStr ? `<div class="text-[9.5px] sm:text-xs font-mono font-bold text-purple-200 mt-1 px-1.5 py-0.5 rounded bg-purple-500/10 border border-purple-400/20 whitespace-nowrap">[${tmrwRangeStr}]</div>` : ''}
               </div>
             </div>
             <div class="mt-3 p-2.5 rounded-xl text-xs"
@@ -6485,6 +6485,13 @@
           if (calMonth) calMonth.value = String(now.getMonth());
           if (calYear) calYear.value = String(Math.min(2100, Math.max(2026, now.getFullYear())));
 
+          // Ensure globe layer and canvases are visible on initial load
+          const globeLayerEl = document.getElementById('globe-layer');
+          if (globeLayerEl) {
+            globeLayerEl.classList.remove('fx-hidden');
+            globeLayerEl.classList.remove('zoomed-out');
+          }
+
           initGlobe();
           resizeCanvases();
           bindEvents();
@@ -6493,6 +6500,8 @@
           applyFxMode('space');
           requestAnimationFrame(animate);
           probeBackendHealth().then(() => {
+            fetchCityAndOpen(selectedCity, false);
+          }).catch(() => {
             fetchCityAndOpen(selectedCity, false);
           });
         } catch (err) {
