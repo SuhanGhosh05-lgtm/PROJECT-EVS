@@ -312,6 +312,55 @@ def _format_rain_range(rain_chance):
     return low_pct, high_pct, f"{low_pct}-{high_pct}%"
 
 
+def _apply_volume_based_daily_rain_logic(
+    d_code,
+    d_max,
+    humidity,
+    d_rain_raw,
+    precip_sum_mm,
+    default_condition,
+    default_trigger,
+    default_rain_chance,
+):
+    """Applies precipitation_sum thresholds (<1.5mm light/capped, <2.5mm moderate, >=2.5mm heavy/90%+)."""
+    precip_mm = max(0.0, _safe_float(precip_sum_mm, 0.0))
+    raw_prob = max(0, min(100, _safe_int(d_rain_raw, 0)))
+    condition = default_condition
+    trigger = default_trigger
+    rain_chance = max(0, min(100, _safe_int(default_rain_chance, 0)))
+    badge_mode = "moderate_rain"
+
+    if _is_snow_condition(d_code, d_max, precip_mm, raw_prob):
+        condition = "Heavy Snowfall" if (_is_heavy_snow_code(d_code) or precip_mm >= 3.0) else "Snowfall"
+        trigger = "SNOW_EFFECT"
+        badge_mode = "snow"
+        return condition, trigger, rain_chance, badge_mode
+
+    if precip_mm < 1.5:
+        badge_mode = "light_drizzle_or_trace"
+        if precip_mm > 0.0:
+            rain_chance = min(raw_prob if raw_prob > 0 else 20, 20)
+            condition = "Light Drizzle"
+            trigger = "CLOUD_EFFECT"
+        else:
+            rain_chance = 0
+            if condition in ("Rainy", "Passing Showers", "Light Drizzle", "Thunderstorm"):
+                condition = "Overcast & Dry" if _safe_int(d_code, 0) == 3 else "Scattered Clouds"
+            trigger = "CLOUD_EFFECT"
+    elif precip_mm < 2.5:
+        badge_mode = "moderate_rain"
+        rain_chance = min(max(raw_prob, 25), 75)
+        condition = "Light Rain"
+        trigger = "RAIN_EFFECT"
+    else:
+        badge_mode = "heavy_rain"
+        rain_chance = max(raw_prob, 90)
+        condition = "Heavy Rain"
+        trigger = "RAIN_EFFECT"
+
+    return condition, trigger, rain_chance, badge_mode
+
+
 def predict_rainfall_flag(temp, humidity, wind_speed, pressure):
     """Runs ML rainfall classifier if available; otherwise uses meteorological rules."""
     t_val = _safe_float(temp, 25.0)
@@ -1370,7 +1419,7 @@ def _get_live_weather_payload(lat: float, lon: float, hour_bucket: str) -> dict:
             "daily": (
                 "weather_code,temperature_2m_max,temperature_2m_min,"
                 "sunrise,sunset,uv_index_max,"
-                "precipitation_probability_max,"
+                "precipitation_probability_max,precipitation_sum,"
                 "wind_speed_10m_max,wind_speed_10m_min"
             ),
             "timezone": "auto",
@@ -1602,6 +1651,7 @@ def predict_live_rainfall(location: str = "Kolkata"):
     days_time = daily.get("time") or []
     daily_codes = daily.get("weather_code") or []
     daily_rains = daily.get("precipitation_probability_max") or []
+    daily_precip_sums = daily.get("precipitation_sum") or []
     daily_maxs = daily.get("temperature_2m_max") or []
     daily_mins = daily.get("temperature_2m_min") or []
     daily_winds = daily.get("wind_speed_10m_max") or []
@@ -1612,13 +1662,21 @@ def predict_live_rainfall(location: str = "Kolkata"):
         d_wind = _safe_float(daily_winds[i] if i < len(daily_winds) else None, wind_speed)
         d_code = _safe_int(daily_codes[i] if i < len(daily_codes) else None, 0)
         d_rain_raw = _safe_int(daily_rains[i] if i < len(daily_rains) else None, 0)
+        d_precip_sum = round(_safe_float(daily_precip_sums[i] if i < len(daily_precip_sums) else None, 0.0), 1)
 
         d_condition, d_trigger, d_rain = classify_weather_condition(
-            d_code, humidity, d_max, d_rain_raw, 0, is_day=True
+            d_code, humidity, d_max, d_rain_raw, 0, precip_mm=d_precip_sum, is_day=True
         )
-        if _is_snow_condition(d_code, d_max, d_rain_raw * 0.25, d_rain_raw):
-            d_condition = "Heavy Snowfall" if (_is_heavy_snow_code(d_code) or d_rain_raw >= 75) else "Snowfall"
-            d_trigger = "SNOW_EFFECT"
+        d_condition, d_trigger, d_rain, d_badge_mode = _apply_volume_based_daily_rain_logic(
+            d_code,
+            d_max,
+            humidity,
+            d_rain_raw,
+            d_precip_sum,
+            d_condition,
+            d_trigger,
+            d_rain,
+        )
         d_rmin, d_rmax, d_rdisp = _format_rain_range(d_rain)
         parsed_date = datetime.date.fromisoformat(date_string)
 
@@ -1627,6 +1685,8 @@ def predict_live_rainfall(location: str = "Kolkata"):
             "date": date_string,
             "condition": d_condition,
             "visual_trigger": d_trigger,
+            "badge_mode": d_badge_mode,
+            "precipitation_sum_mm": d_precip_sum,
             "temp_range_c": {
                 "min": round(d_min, 1),
                 "max": round(d_max, 1),
