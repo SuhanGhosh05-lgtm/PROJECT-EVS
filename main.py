@@ -1,4 +1,5 @@
 import os
+import re
 import math
 import time
 import pickle
@@ -7,6 +8,7 @@ import datetime
 from pathlib import Path
 from functools import lru_cache
 from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import unquote
 
 import joblib
 import numpy as np
@@ -793,22 +795,35 @@ def fetch_accuweather_accuracy_and_alerts(lat: float, lon: float) -> dict:
 @lru_cache(maxsize=256)
 def _cached_geocode(normalized_query: str):
     """Resolves a location name, small town, state, or coordinate pair to (lat, lon, country, resolved_name)."""
-    q_clean = " ".join(str(normalized_query or "").strip().split())
+    q_clean = " ".join(unquote(str(normalized_query or "")).strip().split())
     if not q_clean:
         return None
     q_lower = q_clean.lower()
 
     if "," in q_lower:
         parts = [p.strip() for p in q_lower.split(",", 1)]
-        try:
-            lat_num = float(parts[0])
-            lon_num = float(parts[1])
-            if -90.0 <= lat_num <= 90.0 and -180.0 <= lon_num <= 180.0:
-                lat_lbl = f"{abs(lat_num):.2f}°{'N' if lat_num >= 0 else 'S'}"
-                lon_lbl = f"{abs(lon_num):.2f}°{'E' if lon_num >= 0 else 'W'}"
-                return (round(lat_num, 4), round(lon_num, 4), "Earth", f"{lat_lbl}, {lon_lbl}")
-        except (TypeError, ValueError):
-            pass
+        lat_match = re.match(r"^([+-]?\d+(?:\.\d+)?)\s*(?:°|deg)?\s*([ns])?$", parts[0], re.IGNORECASE)
+        lon_match = re.match(r"^([+-]?\d+(?:\.\d+)?)\s*(?:°|deg)?\s*([ew])?$", parts[1], re.IGNORECASE)
+        if lat_match and lon_match:
+            try:
+                lat_num = float(lat_match.group(1))
+                lon_num = float(lon_match.group(1))
+                lat_hemi = (lat_match.group(2) or "").lower()
+                lon_hemi = (lon_match.group(2) or "").lower()
+                if lat_hemi == "s":
+                    lat_num = -abs(lat_num)
+                elif lat_hemi == "n":
+                    lat_num = abs(lat_num)
+                if lon_hemi == "w":
+                    lon_num = -abs(lon_num)
+                elif lon_hemi == "e":
+                    lon_num = abs(lon_num)
+                if -90.0 <= lat_num <= 90.0 and -180.0 <= lon_num <= 180.0:
+                    lat_lbl = f"{abs(lat_num):.2f}°{'N' if lat_num >= 0 else 'S'}"
+                    lon_lbl = f"{abs(lon_num):.2f}°{'E' if lon_num >= 0 else 'W'}"
+                    return (round(lat_num, 4), round(lon_num, 4), "Earth", f"{lat_lbl}, {lon_lbl}")
+            except (TypeError, ValueError):
+                pass
 
     if q_lower in KNOWN_CITY_COORDS:
         return KNOWN_CITY_COORDS[q_lower]
@@ -1961,8 +1976,16 @@ def predict_live_aqi(location: str = "Kolkata"):
 def debug_aqi_sources(location: str = "Kolkata"):
     """Compares WAQI and Open-Meteo CAMS side-by-side to diagnose AQI discrepancies."""
     lat, lon, country, resolved_location = get_live_coordinates(location)
-    waqi_raw = get_waqi_live_data(lat, lon, resolved_location)
-    cams_raw = get_cams_live_aqi(lat, lon)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_waqi = pool.submit(_run_safely, get_waqi_live_data, lambda: {"available": False, "reason": "error"}, lat, lon, resolved_location)
+        f_cams = pool.submit(_run_safely, get_cams_live_aqi, lambda: {"available": False}, lat, lon)
+        waqi_raw = f_waqi.result()
+        cams_raw = f_cams.result()
+
+    waqi_val = _valid_aqi_number(waqi_raw.get("aqi")) if isinstance(waqi_raw, dict) else None
+    cams_val = _valid_aqi_number(cams_raw.get("aqi")) if isinstance(cams_raw, dict) else None
+    abs_diff = round(abs(waqi_val - cams_val), 1) if (waqi_val is not None and cams_val is not None) else None
+
     return {
         "region": resolved_location.upper(),
         "country": country,
@@ -1970,6 +1993,12 @@ def debug_aqi_sources(location: str = "Kolkata"):
         "waqi_token_present": bool(WAQI_API_TOKEN),
         "waqi_result": waqi_raw,
         "cams_result": cams_raw,
+        "comparison": {
+            "waqi_aqi": waqi_val,
+            "cams_cpcb_aqi": cams_val,
+            "absolute_diff": abs_diff,
+            "note": "WAQI reflects station-level readings while CAMS maps gridded particulate concentrations to CPCB breakpoints.",
+        },
     }
 
 
